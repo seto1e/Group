@@ -1,0 +1,28 @@
+{
+ "packs": [
+  {
+   "id": "legacy-questions",
+   "name": "英文選擇題（舊題庫）",
+   "description": "選擇題 550 題，帶程度同分類",
+   "file": "legacy-questions.json",
+   "version": 1,
+   "count": "550 題"
+  },
+  {
+   "id": "legacy-ordering",
+   "name": "排序題（舊題庫）",
+   "description": "句子排序 81 組",
+   "file": "legacy-ordering.json",
+   "version": 1,
+   "count": "81 組"
+  },
+  {
+   "id": "notes-core",
+   "name": "教學筆記（13 節）",
+   "description": "文法、詞彙、易混詞等筆記",
+   "file": "notes-core.json",
+   "version": 1,
+   "count": "15 節"
+  }
+ ]
+}

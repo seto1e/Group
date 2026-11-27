@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="英文題庫">
+<title>英文練習題庫</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#14213d; --muted:#5d6678; --line:#d8dde6;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --accent-soft:#e4eafc;
+  --marker:#ffe45c; --marker-ink:#1a1a1a;
+  --pen:#c8321f; --ok:#12703f; --warn-bg:#fff4cf; --exam-bg:#fdecec;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#11141b; --surface:#191d27; --ink:#e7eaf2; --muted:#9aa3b5; --line:#2c3344;
+    --accent:#8aa8ff; --accent-ink:#0d1530; --accent-soft:#222c4d;
+    --marker:#f2d544; --marker-ink:#1a1a1a;
+    --pen:#ff8272; --ok:#6fd49a; --warn-bg:#3a3315; --exam-bg:#3b1818;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:22px 18px 96px}
+.screen{display:none}
+.screen.active{display:block}
+h1{font-size:28px;line-height:1.15;margin:6px 0 6px;font-weight:800;letter-spacing:-.3px}
+h2{font-size:19px;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.note{background:var(--warn-bg);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
+.exam-banner{background:var(--exam-bg);border:1px solid var(--pen);color:var(--pen);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0 14px;font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* 設定摺疊面板 */
+.settings-box{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;margin:8px 0 14px;overflow:hidden}
+.settings-hd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.settings-hd:hover{background:var(--accent-soft)}
+.settings-title{font-weight:700;font-size:16px;flex:none}
+.settings-sum{flex:1;text-align:right;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{font-weight:800;font-size:14px;color:var(--accent);transition:transform .2s ease;flex:none}
+.settings-box.open .chev{transform:rotate(180deg)}
+.settings-body{padding:0 14px 12px;border-top:1px solid var(--line)}
+.sub-lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 4px}
+
+/* 模式選擇卡片 */
+.picker-list{border-top:1px solid var(--line);margin-top:4px}
+.pick-mode{display:flex;gap:12px;align-items:flex-start;padding:13px 10px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;transition:background .15s ease}
+.pick-mode:hover{background:var(--accent-soft)}
+.pick-mode.selected{background:var(--accent-soft)}
+.pick-mode.exam-pick.selected{background:var(--exam-bg)}
+.pick-mode input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.pick-mode.exam-pick input{accent-color:var(--pen)}
+.pick-mode b{display:block;font-size:17px}
+.pick-mode span{display:block;color:var(--muted);font-size:13.5px}
+
+/* 表單 */
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.settings-body .field:last-child{border-bottom:0}
+.field input[type=number],.field select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.field input[type=number]{width:96px;font-weight:700;text-align:right}
+.field select{max-width:58%}
+
+.modes{margin:4px 0}
+.mode{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mode input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.mode b{display:block;font-size:15.5px}
+.mode span{display:block;color:var(--muted);font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.settings-body .check:last-child{border-bottom:0}
+.check input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+
+/* 按鈕 */
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.block{width:100%;margin-top:16px}
+.btn.danger{color:var(--pen);border-color:var(--pen)}
+.tts-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer;flex:none;vertical-align:middle}
+.tts-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tts-btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.linkbtn{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:6px 0}
+
+/* 做題 */
+.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chip{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.count{font-weight:700;font-variant-numeric:tabular-nums}
+.timer{font-weight:800;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:13.5px}
+.timer.urgent{background:var(--exam-bg);color:var(--pen)}
+.bar{height:4px;background:var(--line);border-radius:4px;margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .25s ease}
+.stem-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:20px 0 18px}
+.stem{font-size:20px;line-height:1.5;font-weight:600;white-space:pre-wrap;margin:0;flex:1}
+.blank{display:inline-block;min-width:3.4em;border-bottom:2.5px solid var(--ink);vertical-align:baseline;line-height:1}
+.opts{border-top:1px solid var(--line)}
+.opt-wrap{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.opt{display:grid;grid-template-columns:34px 1fr 24px;align-items:center;gap:12px;flex:1;text-align:left;font:inherit;font-size:17.5px;color:inherit;background:transparent;border:0;padding:14px 4px;cursor:pointer;min-height:56px}
+.opt .badge{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt .mark{font-weight:800;font-size:19px;text-align:center}
+.opt:hover .badge{background:var(--accent-soft)}
+.opt.picked{background:var(--accent-soft)}
+.opt.picked .badge{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.opt.locked{cursor:default}
+.opt.locked:hover .badge{background:transparent}
+.opt.dim{opacity:.5}
+.opt.correct .badge{background:var(--ink);color:var(--bg)}
+.opt.correct .mark{color:var(--ok)}
+.opt.wrong .badge{border-color:var(--pen);color:var(--pen)}
+.opt.wrong .mark{color:var(--pen)}
+.opt.wrong .txt span{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--pen);color:var(--pen)}
+
+/* 螢光筆 */
+.opt.correct .txt span,.blank.filled{
+  background-image:linear-gradient(var(--marker),var(--marker));
+  background-repeat:no-repeat;background-position:0 85%;background-size:100% 78%;
+  color:var(--marker-ink);padding:0 6px;margin-left:-6px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  animation:swipe .38s ease-out both;
+}
+.blank.filled{border-bottom-color:transparent;margin:0 2px;padding:0 6px}
+@keyframes swipe{from{background-size:0% 78%}to{background-size:100% 78%}}
+
+.fb{border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:20px 0 6px}
+.fb.ok{border-left-color:var(--ok)}
+.fb.bad{border-left-color:var(--pen)}
+.verdict{margin:0 0 4px;font-weight:800}
+.fb.ok .verdict{color:var(--ok)}
+.fb.bad .verdict{color:var(--pen)}
+.why{margin:0 0 8px}
+.vocab{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.vchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:13.5px}
+.vchip b{margin-right:2px}
+.nav{display:flex;gap:10px;margin-top:22px}
+.nav .btn{flex:1}
+.nav .btn.ghost{flex:0 0 38%}
+
+/* 結果 */
+.score{font-size:50px;font-weight:800;line-height:1.05;margin:8px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.review{border-top:1px solid var(--line);padding:18px 0}
+.review .stem{font-size:18px;margin:10px 0 8px}
+.pick-line{font-size:14.5px;margin:0 0 6px}
+
+/* 加題目 */
+textarea{width:100%;font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);resize:vertical}
+pre.fmt{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;overflow:auto;white-space:pre-wrap;margin:8px 0 12px}
+.msg{font-size:14px;margin:10px 0}
+.msg.err{color:var(--pen)}
+.msg ul{margin:6px 0 0;padding-left:20px}
+details{border-top:1px solid var(--line);margin-top:24px;padding-top:6px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
+#toast.show{opacity:1}
+
+/* 列表按鈕 */
+.tools{border-top:1px solid var(--line);margin-top:6px}
+.tool{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--line);padding:13px 2px;cursor:pointer}
+.tool b{display:block;font-size:17px}
+.tool span{display:block;color:var(--muted);font-size:13.5px}
+.tool:hover b{color:var(--accent)}
+
+/* 排序 */
+.on{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px;margin-top:2px}
+.ofix,.oslot{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.otext{flex:1;font-size:17px;line-height:1.55}
+.oempty{flex:1;border:1.5px dashed var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:14px}
+.ocard{display:block;width:100%;text-align:left;font:inherit;font-size:16.5px;line-height:1.5;color:inherit;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
+.packrow{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+.packrow.off{opacity:.6}
+.packrow .ptop{display:flex;gap:10px;align-items:center}
+.packrow .ptop input[type=checkbox]{width:22px;height:22px;flex:none}
+.packrow .row{margin-top:8px;flex-wrap:wrap}
+.btn.sm{padding:6px 12px;font-size:14px;min-height:0}
+.ocard.dragsrc{opacity:.3}
+.odrag{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.28);margin:0!important;transform:scale(1.02)}
+.oslot.odrop{box-shadow:inset 0 3px 0 0 var(--accent)}
+.oslot .ocard[data-remove],.opool .ocard{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.oslot .ocard{flex:1;margin:0;background:var(--accent-soft);border-color:var(--accent)}
+.opool{margin-top:18px}
+.oslot.good .on{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.oslot.bad .on{border-color:var(--pen);color:var(--pen)}
+.omark{font-weight:800;font-size:19px}
+.oslot.good .omark{color:var(--ok)}
+.oslot.bad .omark{color:var(--pen)}
+mark.cue{background-image:linear-gradient(var(--marker),var(--marker));background-repeat:no-repeat;background-position:0 85%;background-size:100% 78%;background-color:transparent;color:inherit;padding:0 3px;border-radius:2px}
+.otext .why{font-size:14.5px;color:var(--muted);margin:6px 0 0}
+
+/* 筆記 */
+.nsearch{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin:6px 0 16px}
+details.nsec{margin-top:0;padding-top:0;border-top:1px solid var(--line)}
+details.nsec>summary{font-size:18px;font-weight:700;padding:14px 0}
+.nblk{padding:10px 0;border-top:1px dashed var(--line)}
+.nblk h3{font-size:15px;margin:6px 0 4px;color:var(--accent)}
+.nblk p{margin:4px 0}
+.nul{margin:4px 0 6px;padding-left:20px}
+.nul li{margin:5px 0}
+.tense h4{margin:0 0 4px;font-size:16.5px}
+.tense h4 span{color:var(--muted);font-weight:500;font-size:14px;margin-left:6px}
+.tense .ex,.vrow .ex{color:var(--muted);font-style:italic}
+.vrow .en{color:var(--ink)}
+.vrow i{color:var(--muted)}
+h3.vh{font-size:15px;margin:16px 0 4px;color:var(--accent)}
+.tblwrap{overflow-x:auto}
+.ntable{width:100%;border-collapse:collapse;font-size:14.5px}
+.ntable th,.ntable td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.ntable th{color:var(--muted);font-weight:600;font-size:13px}
+
+/* 聽力 & Flashcard */
+select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:65%}
+.ofix{border-bottom:0;padding:4px 0}
+.mrow{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.mcard{flex:1;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;font-size:16.5px;line-height:1.55;min-height:140px}
+.mbtns{display:flex;flex-direction:column;gap:6px}
+.mv{width:46px;flex:1;min-height:44px;font:inherit;font-size:20px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.mv:active{background:var(--accent-soft)}
+.mv:disabled{opacity:.28;cursor:default}
+.answer{border-left:4px solid var(--ink);padding:2px 0 2px 14px;margin:8px 0 16px}
+.aline{margin:8px 0;font-size:17px;line-height:1.6}
+.fc-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+.fc-filters select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+.fc-word{font-size:26px;font-weight:800;line-height:1.25}
+.fc-meta{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fc-back{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+
+/* 錯題統計與圓形圖 */
+.stats-card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.chart-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.legend{flex:1;min-width:170px}
+.leg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.leg-row:last-child{border-bottom:0}
+.leg-dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;margin-right:8px}
+.err-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.err-item:last-child{border-bottom:0}
+.err-badge{color:var(--pen);font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 首頁 -->
+<section class="screen active" id="s-home">
+  <h1>英文練習題庫</h1>
+  <p class="sub" id="homeStats"></p>
+  <div class="note" id="emptyNote" hidden>未有任何題庫包，所以暫時冇題目。<div class="row" style="margin-top:8px"><button type="button" class="btn" id="toLibEmpty">去題庫圖書館加入</button></div></div>
+  <div class="note" id="storeWarn" hidden="">呢個環境唔支援儲存：加咗嘅題目、錯題本、錯誤次數同生字狀態，重新載入後會消失。</div>
+
+  <!-- 設定摺疊面板（預設收合，右邊 V 箭嘴，顯示摘要） -->
+  <div class="settings-box" id="settingsBox">
+    <button type="button" class="settings-hd" id="settingsToggle" aria-expanded="false" aria-controls="settingsBody">
+      <span class="settings-title">設定</span>
+      <span class="settings-sum" id="settingsSummary">全部分類・全部程度・英式英文・抽20題</span>
+      <span class="chev" aria-hidden="true">V</span>
+    </button>
+    <div class="settings-body" id="settingsBody" hidden="">
+      <label class="field">題目分類
+        <select id="catFilter">
+          <option value="all">全部分類</option>
+          <option value="grammar">只做文法題</option>
+          <option value="vocab">只做詞彙／搭配題</option>
+          <option value="builtin">只做題庫包入面嘅題</option>
+          <option value="user">只做自創題</option>
+        </select>
+      </label>
+
+      <label class="field">CEFR 程度
+        <select id="levelFilter">
+          <option value="all">全部程度</option>
+          <option value="A1">A1 入門</option>
+          <option value="A2">A2 基礎</option>
+          <option value="B1">B1 中級</option>
+          <option value="B2">B2 中高級</option>
+          <option value="C1">C1 高級</option>
+        </select>
+      </label>
+
+      <label class="field">朗讀口音
+        <select id="voiceAccent">
+          <option value="en-GB">英式英文</option>
+          <option value="en-US">美式英文</option>
+        </select>
+      </label>
+
+      <label class="field">朗讀速度（整體）
+        <select id="voiceRate">
+          <option value="0.6">好慢</option>
+          <option value="0.75">慢</option>
+          <option value="0.85">稍慢</option>
+          <option value="0.94">正常</option>
+          <option value="1.1">稍快</option>
+          <option value="1.25">快</option>
+          <option value="1.5">好快</option>
+        </select>
+      </label>
+
+      <label class="field">抽幾多題
+        <input id="count" type="number" min="1" inputmode="numeric" value="20">
+      </label>
+
+      <span class="sub-lbl">作答模式（選題練習時適用）</span>
+      <div class="modes">
+        <label class="mode">
+          <input type="radio" name="mode" value="practice" checked="">
+          <div><b>即時對答</b><span>揀完即刻對答案，螢光筆標出正確選項，再睇解釋</span></div>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="study">
+          <div><b>溫書模式</b><span>一開始就標出答案同解釋，用嚟睇同背</span></div>
+        </label>
+      </div>
+
+      <label class="check"><input type="checkbox" id="onlyWrong"><span>只做錯題本入面嘅題（<span id="wrongN">0</span> 題）</span></label>
+      <label class="check"><input type="checkbox" id="shuffleOpts"><span>打亂選項次序（避免靠 A／B／C 位置死記）</span></label>
+    </div>
+  </div>
+
+  <!-- 先揀模式：選題練習、排序練習、聽力練習、模擬考試（連環闖關）→ 再按「開始」 -->
+  <div class="picker-list" role="radiogroup" aria-label="選擇練習模式">
+    <label class="pick-mode selected" data-pick="quiz">
+      <input type="radio" name="mainPick" value="quiz" checked="">
+      <div><b>選題練習</b><span>選擇題練習，揀完即刻對答案或溫書</span></div>
+    </label>
+    <label class="pick-mode" data-pick="order">
+      <input type="radio" name="mainPick" value="order">
+      <div><b>排序練習</b><span>Part 2 重組句子，附重點同解法</span></div>
+    </label>
+    <label class="pick-mode" data-pick="listen">
+      <input type="radio" name="mainPick" value="listen">
+      <div><b>聽力練習</b><span>朗讀星期、時間、金額、電話號碼</span></div>
+    </label>
+    <label class="pick-mode exam-pick" data-pick="exam">
+      <input type="radio" name="mainPick" value="exam">
+      <div><b>模擬考試（真實考場連環闖關）</b><span>第1關 選擇題 52 題（45s/題）→ 第2關 排序 6 題（1:15/題）→ 第3關 聽力 12 題（1:45/題・限聽 2 次），到時自動下一題／下一關，唔畀返轉頭</span></div>
+    </label>
+  </div>
+
+  <button type="button" class="btn block" id="startBtn">開始</button>
+
+  <!-- 其他功能 -> Flashcard 生字卡 -> 錯題統計與圓形圖 -> 教學筆記 -->
+  <h2>其他功能</h2>
+  <div class="tools">
+    <button type="button" class="tool" id="toFlashcard"><b>Flashcard 生字卡</b><span>隨機／按字母／按程度翻轉背生字，支援「唔再顯示」儲存</span></button>
+    <button type="button" class="tool" id="toStats"><b>錯題統計與圓形圖</b><span>查看錯誤次數、整體正確率同文法／詞彙／程度分佈圓形圖</span></button>
+    <button type="button" class="tool" id="toNotes"><b>教學筆記</b><span>文法重點、搭配與題庫生字表（支援搜尋）</span></button>
+  </div>
+
+  <div class="row"><button type="button" class="btn ghost" id="toAdd">題庫圖書館／備份</button></div>
+  <p class="small muted">鍵盤：1／2／3 或 A／B／C 揀答案，Enter 或 → 下一題，← 上一題（模擬考試禁用 ← 返回）。</p>
+</section>
+
+<!-- 做題 -->
+<section class="screen" id="s-quiz">
+  <div id="quizBody"></div>
+</section>
+
+<!-- 結果 -->
+<section class="screen" id="s-result">
+  <div id="resultBody"></div>
+</section>
+
+<!-- 錯題統計與圓形圖 -->
+<section class="screen" id="s-stats">
+  <div id="statsBody"></div>
+</section>
+
+<!-- 題庫圖書館 -->
+<section class="screen" id="s-add">
+  <button type="button" class="linkbtn" id="addBack">← 返回</button>
+  <h1>題庫圖書館</h1>
+  <p class="sub">呢個頁面只係「殼」。題目、排序題、教學筆記全部以<b>題庫包</b>加入；熟咗嗰份卷可以關閉或者刪除，生字卡同統計會自動跟住減少。</p>
+  <div class="note" id="libWarn" hidden>呢個瀏覽器儲存唔到題庫包，關閉頁面後會消失。</div>
+
+  <h2>已加入</h2>
+  <div id="packList"></div>
+
+  <h2>由 GitHub 加入</h2>
+  <p class="small muted">載入同一個網站 <code>packs/index.json</code> 列出嘅題庫包，撳「加入」就會存落呢部機。</p>
+  <div class="row"><button type="button" class="btn" id="idxLoad">載入可用清單</button></div>
+  <div class="msg" id="idxMsg"></div>
+  <div id="idxList"></div>
+
+  <details>
+    <summary>用網址加入（任何 .json／.txt 連結）</summary>
+    <label class="field">題庫包或清單網址
+      <input id="packUrl" type="url" inputmode="url" placeholder="https://…/packs/part1.json">
+    </label>
+    <div class="row"><button type="button" class="btn ghost" id="packUrlBtn">加入</button></div>
+  </details>
+
+  <details>
+    <summary>貼上文字／揀檔案</summary>
+    <p class="sub">貼上嘅文字會成為一個新嘅題庫包（只存喺呢部機）。一題一段，段與段之間空一行。</p>
+<pre class="fmt">About a film
+程度：B1
+分類：詞彙
+The film was ______ good, but I thought it was too long.
+A. a bit
+✱ B. quite
+C. just
+解釋：quite + 形容詞（英式）＝「相當、頗」
+生字：quite=相當|fairly；instructor=導師|a person who teaches a skill</pre>
+    <p class="small muted">第一行係主題（可以冇），可加「程度：A1–C1」同「分類：文法／詞彙」。<b>正確答案</b>用 ✱（或 *）標喺選項前，或者另加一行「答案：B」。</p>
+    <details style="margin-top:10px"><summary class="small">排序題格式（可同選擇題混合貼上）</summary>
+<pre class="fmt">排序｜Topic
+首句：Blue whales are the largest animals on Earth.
+2. They can weigh as much as 200 tons.
+重點：They；as much as
+方法：They 指首句嘅 blue whales
+3. ...
+4. ...</pre></details>
+    <label class="field">題庫包名稱
+      <input id="packName" type="text" placeholder="例如：Part 1 第 1 卷">
+    </label>
+    <textarea id="importText" rows="10" placeholder="喺度貼上題目…"></textarea>
+    <div class="msg" id="importMsg"></div>
+    <button type="button" class="btn block" id="importBtn" disabled>加入為新題庫包</button>
+    <label class="field" style="margin-top:14px">或者揀檔案（.json／.txt，可以揀多個）
+      <input id="packFile" type="file" accept=".json,.txt,application/json,text/plain" multiple>
+    </label>
+  </details>
+
+  <details>
+    <summary>備份／還原／清除</summary>
+    <p class="small muted">錯題、統計、設定同只存喺手機嘅題庫包可以備份成一個檔（建議存去「檔案」App／iCloud）。Safari 長時間唔開可能會清走網站資料，所以有需要記得備份。從網址加入嘅包唔會放入備份，還原後會自動重新下載。</p>
+    <div class="row"><button type="button" class="btn ghost" id="backupBtn">備份全部進度同本機題庫包</button></div>
+    <label class="field">還原備份檔
+      <input id="restoreFile" type="file" accept=".json,application/json">
+    </label>
+    <div class="row">
+      <button type="button" class="btn ghost danger" id="clearWrong">清空錯題本與錯誤次數</button>
+      <button type="button" class="btn ghost danger" id="clearHiddenFc">重設已隱藏生字卡</button>
+    </div>
+  </details>
+</section>
+
+<!-- 排序 -->
+<section class="screen" id="s-order"><div id="orderBody"></div></section>
+
+<!-- 聽力 -->
+<section class="screen" id="s-listen"><div id="listenBody"></div></section>
+
+<!-- Flashcard -->
+<section class="screen" id="s-flashcard"><div id="fcBody"></div></section>
+
+<!-- 教學筆記 -->
+<section class="screen" id="s-notes">
+  <button type="button" class="linkbtn" id="notesBack">← 返回</button>
+  <h1>教學筆記</h1>
+  <p class="sub">考過嘅重點同方法。可以搜尋英文或中文，例如 tense、reimburse、頻率。</p>
+  <input class="nsearch" id="nsearch" type="search" placeholder="搜尋…">
+  <div id="notesBody"></div>
+</section>
+
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+const KEY_USER='eq_user_questions_v1',
+      KEY_WRONG='eq_wrong_ids_v1',
+      KEY_ERR_CNT='eq_error_counts_v1',
+      KEY_STAT_SUM='eq_overall_stats_v1',
+      KEY_PREF='eq_prefs_v5',
+      KEY_ORDER='eq_user_orders_v1',
+      KEY_FC_HIDE='eq_fc_hidden_v1';
+
+const DEFAULT_LEVELS=['A1','A2','B1','B2','C1'];
+
+let BUILTIN = [], BUILTIN_ORDERS = [], NOTES = [];   // 由已啟用嘅題庫包組成（見「題庫包管理」）
+
+
+
+
+
+
+
+const LISTEN_PACKS = {
+  days: [
+    { label: "Monday morning", spoken: "Monday morning", hint: "星期一朝早", level: "A1" },
+    { label: "Wednesday afternoon", spoken: "Wednesday afternoon", hint: "星期三下晝", level: "A1" },
+    { label: "Friday evening", spoken: "Friday evening", hint: "星期五夜晚", level: "A1" },
+    { label: "Tuesday at noon", spoken: "Tuesday at noon", hint: "星期二中午 12:00", level: "A2" },
+    { label: "Thursday night", spoken: "Thursday night", hint: "星期四夜晚", level: "A1" },
+    { label: "Sunday morning", spoken: "Sunday morning", hint: "星期日朝早", level: "A1" }
+  ],
+  times: [
+    { label: "3:15 p.m.", spoken: "a quarter past three in the afternoon", hint: "下晝 3:15", level: "A2" },
+    { label: "8:30 a.m.", spoken: "half past eight in the morning", hint: "朝早 8:30", level: "A2" },
+    { label: "13:30", spoken: "thirteen thirty", hint: "1:30 p.m. / 13:30", level: "B1" },
+    { label: "6:45 p.m.", spoken: "a quarter to seven in the evening", hint: "夜晚 6:45", level: "A2" },
+    { label: "10:05 a.m.", spoken: "ten oh five in the morning", hint: "朝早 10:05", level: "A2" },
+    { label: "9:20 a.m.", spoken: "twenty past nine in the morning", hint: "朝早 9:20", level: "A2" }
+  ],
+  prices: [
+    { label: "£18.50", spoken: "eighteen pounds fifty", hint: "18 英鎊 50 便士", level: "A2" },
+    { label: "$60", spoken: "sixty dollars", hint: "60 美元", level: "A1" },
+    { label: "20% off", spoken: "twenty percent off", hint: "八折／減 20%", level: "B1" },
+    { label: "£125.75", spoken: "one hundred and twenty-five pounds seventy-five", hint: "125 英鎊 75 便士", level: "B1" },
+    { label: "£9.99", spoken: "nine pounds ninety-nine", hint: "9 英鎊 99 便士", level: "A2" },
+    { label: "15% discount", spoken: "fifteen percent discount", hint: "15% 折扣", level: "B1" }
+  ],
+  phones: [
+    { label: "07798 345561", spoken: "oh seven seven nine eight, three four five five six one", hint: "電話號碼", level: "A2" },
+    { label: "08894 367721", spoken: "oh eight eight nine four, three six seven seven two one", hint: "查詢電話", level: "A2" },
+    { label: "0161 496 0283", spoken: "oh one six one, four nine six, oh two eight three", hint: "地區電話號碼", level: "B1" },
+    { label: "020 7946 0912", spoken: "oh two zero, seven nine four six, oh nine one two", hint: "倫敦電話號碼", level: "B1" }
+  ]
+};
+
+/* ===== 聽力題目生成器（由舊版移植：星期／時間／金額／電話，含自我更正陷阱） ===== */
+const LDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const HOURW={3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight'};
+const NUMW={12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty',25:'twenty-five',30:'thirty',35:'thirty-five',40:'forty',45:'forty-five',50:'fifty',60:'sixty',70:'seventy',80:'eighty',90:'ninety'};
+const DIGW=['oh','one','two','three','four','five','six','seven','eight','nine'];
+const CONF={2:5,5:2,3:8,8:3,1:7,7:1,4:9,9:4,6:0,0:6};
+
+function rnd(n){return Math.floor(Math.random()*n);}
+function pick1(a){return a[rnd(a.length)];}
+function mkL(kind,say,q,optVals,correct,tip,keys){
+  const opts=shuffle(optVals);
+  return {kind:kind,say:say,q:q,opts:opts,ans:opts.indexOf(correct),tip:tip,keys:keys||[]};
+}
+function genDay(lv){
+  let days;
+  if(Math.random()<0.5){days=shuffle(['Monday','Sunday']).concat([pick1(LDAYS.filter(d=>d!=='Monday'&&d!=='Sunday'))]);}
+  else days=shuffle(LDAYS).slice(0,3);
+  const a=days[0],b=days[1],c=days[2];
+  if(lv>=2){
+    return mkL('星期',"I'd planned to see my mum on "+a+", but she's busy that day. I suggested "+b+", but that doesn't work for her either, so we've agreed on "+c+".",
+      'When will the woman see her mother?',[a,b,c],c,'原定 '+a+'，建議 '+b+' 都唔得，最後確認係 '+c+'。有多次更正時，答案係最後一個。Monday 同 Sunday 係近音。',[c]);
+  }
+  return mkL('星期','I was going to see my mother on '+a+', but she is busy that day. So I will visit her on '+b+' instead. And I will see my sister on '+c+'.',
+    'When will the woman see her mother?',[a,b,c],b,'原定係 '+a+'，之後改咗做 '+b+'（instead）；'+c+' 係見妹妹。答案係「最後確認」嘅日子。Monday 同 Sunday 係近音。',[b]);
+}
+function spokenTime(x){
+  const hw=HOURW[x.h],lab=x.h+':'+(x.m<10?'0'+x.m:x.m);
+  if(x.m===0)return {txt:hw+" o'clock",lab:lab,form:hw+" o'clock ＝ "+lab};
+  const r=Math.random();
+  if(r<0.34)return {txt:'half past '+hw,lab:lab,form:'half past '+hw+' ＝ '+lab};
+  if(r<0.67)return {txt:'half '+hw,lab:lab,form:'half '+hw+' ＝ '+lab+'（英式口語）'};
+  return {txt:hw+' thirty',lab:lab,form:hw+' thirty ＝ '+lab};
+}
+function genTime(lv){
+  const h=pick1([3,4,5,6,7]);
+  const r=shuffle([{h:h,m:30},{h:h+1,m:0},{h:h+1,m:30}]).map(spokenTime);
+  if(lv>=2){
+    return mkL('時間','The meeting was at '+r[0].txt+". The manager suggested "+r[2].txt+", but that was too late for some people, so it's now at "+r[1].txt+'.',
+      'What time is the meeting now?',[r[0].lab,r[1].lab,r[2].lab],r[1].lab,
+      '原定 '+r[0].form+'；建議 '+r[2].form+' 但太遲；最後係 '+r[1].form+'。答案係最後確認嘅時間。',[r[1].txt]);
+  }
+  return mkL('時間','The meeting was at '+r[0].txt+', but the manager has moved it. It will now start at '+r[1].txt+'. Dinner is at '+r[2].txt+'.',
+    'What time is the meeting now?',[r[0].lab,r[1].lab,r[2].lab],r[1].lab,
+    '原定 '+r[0].form+'；改咗做 '+r[1].form+'；'+r[2].form+' 係晚餐。要聽最後確認嘅時間。',[r[1].txt]);
+}
+function genMoney(lv){
+  const p=pick1([[13,30],[14,40],[15,50],[16,60]]),teen=p[0],ty=p[1];
+  let third;do{third=pick1([12,20,25,35,45,70]);}while(third===teen||third===ty);
+  const lab=n=>'£'+n;
+  if(lv>=2){
+    return mkL('金額',"They weren't cheap. They were "+NUMW[ty]+" pounds, but I only paid "+NUMW[teen]+" in the sale, and I'd planned to spend "+NUMW[third]+'.',
+      'How much did the woman pay for the boots?',[lab(teen),lab(ty),lab(third)],lab(teen),
+      '原價 £'+ty+'，實付 £'+teen+'，預算 £'+third+'。三個數字都出現，要分清邊個係「實付」。teen 結尾重音喺後，ty 結尾重音喺前。',[NUMW[teen]]);
+  }
+  if(Math.random()<0.5){
+    return mkL('金額','The boots were '+NUMW[ty]+' pounds, but in the sale the woman paid only '+NUMW[teen]+' pounds.',
+      'How much did the woman pay for the boots?',[lab(teen),lab(ty),lab(third)],lab(teen),
+      '原價 £'+ty+'（'+NUMW[ty]+'），特價 £'+teen+'（'+NUMW[teen]+'）。teen 結尾重音喺後，ty 結尾重音喺前。',[NUMW[teen]]);
+  }
+  const a=Math.random()<0.5?ty:teen,b=a===ty?teen:ty;
+  return mkL('金額','The woman had '+NUMW[a]+' pounds last month, and now she has '+NUMW[b]+' pounds.',
+    'How much money does the woman have now?',[lab(teen),lab(ty),lab(third)],lab(b),
+    '上個月 £'+a+'（'+NUMW[a]+'），而家 £'+b+'（'+NUMW[b]+'）。留意 teen／ty 嘅重音分別。',[NUMW[b]]);
+}
+function spokenDigits(g){
+  const out=[];
+  for(let i=0;i<g.length;i++){
+    if(i+1<g.length&&g[i]===g[i+1]){out.push('double '+DIGW[g[i]]);i++;}
+    else out.push(DIGW[g[i]]);
+  }
+  return out.join(' ');
+}
+function genPhone(lv){
+  const dig=[];for(let i=0;i<10;i++)dig.push(rnd(10));
+  if(dig[0]===0)dig[0]=1+rnd(9);
+  const fmtN=d=>d.slice(0,3).join('')+'-'+d.slice(3,7).join('')+' '+d.slice(7).join('');
+  const correct=fmtN(dig),used=new Set([correct]);
+  let swapped=null,tries=0;
+  while(!swapped&&tries++<40){
+    const i=3+rnd(3);
+    if(dig[i]!==dig[i+1]){const d=dig.slice(),t=d[i];d[i]=d[i+1];d[i+1]=t;const s=fmtN(d);if(!used.has(s)){swapped=s;used.add(s);}}
+  }
+  if(!swapped){const d=dig.slice();d[3]=(d[3]+3)%10;swapped=fmtN(d);used.add(swapped);}
+  const g1=spokenDigits(dig.slice(0,3)),g2=spokenDigits(dig.slice(3,7)),g3=spokenDigits(dig.slice(7));
+  if(lv>=2){
+    let wrong=null,wd=null;tries=0;
+    while(!wrong&&tries++<40){
+      const i=7+rnd(3),d=dig.slice();d[i]=CONF[dig[i]];
+      const s=fmtN(d);if(!used.has(s)){wrong=s;wd=d;used.add(s);}
+    }
+    if(!wrong){wd=dig.slice();wd[9]=(wd[9]+4)%10;wrong=fmtN(wd);}
+    return mkL('電話','Please call the clinic on '+g1+', '+g2+', '+spokenDigits(wd.slice(7))+'. Sorry, I mean '+g3+'.',
+      'What number should the woman call?',[correct,swapped,wrong],correct,
+      '最後一組先讀錯，再用 Sorry, I mean 更正，要用更正後嘅版本。英式讀法：double five ＝ 55，oh ＝ 0。',['Sorry, I mean '+g3]);
+  }
+  const sp=g1+', '+g2+', '+g3;
+  let changed=null;tries=0;
+  while(!changed&&tries++<40){
+    const i=rnd(10),d=dig.slice();d[i]=(tries<30)?CONF[dig[i]]:(dig[i]+1+rnd(8))%10;
+    const s=fmtN(d);if(!used.has(s)){changed=s;used.add(s);}
+  }
+  return mkL('電話','Please call the clinic on '+sp+'.','What number should the woman call?',[correct,swapped,changed],correct,
+    '選項只差一位或者兩位調轉。英式讀法：double five ＝ 55，oh ＝ 0。逐位核對，唔好淨係聽頭幾位。',[sp]);
+}
+
+(function extendListenPacks(){
+  const MAP={days:genDay,times:genTime,prices:genMoney,phones:genPhone};
+  Object.keys(MAP).forEach(cat=>{
+    for(let n=0;n<16;n++){
+      const lv=n%2===0?1:2;
+      try{
+        const g=MAP[cat](lv);
+        LISTEN_PACKS[cat].push({label:g.opts[g.ans],spoken:g.say,hint:g.q+'　'+g.tip,level:lv>=2?'B1':'A2'});
+      }catch(e){}
+    }
+  });
+})();
+
+/* 儲存工具 */
+let storageOk = true;
+const mem = {};
+function loadJSON(k, fb){
+  try{
+    const raw = localStorage.getItem(k);
+    if(raw === null) return fb;
+    return JSON.parse(raw);
+  }catch(_){
+    storageOk = false;
+    return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : fb;
+  }
+}
+function saveJSON(k, v){
+  mem[k] = v;
+  try{
+    localStorage.setItem(k, JSON.stringify(v));
+  }catch(_){
+    storageOk = false;
+  }
+}
+
+let userQs = loadJSON(KEY_USER, []);
+if(!Array.isArray(userQs)) userQs = [];
+let userOrders = loadJSON(KEY_ORDER, []);
+if(!Array.isArray(userOrders)) userOrders = [];
+let wrongIds = new Set(loadJSON(KEY_WRONG, []));
+let errCounts = loadJSON(KEY_ERR_CNT, {});
+if(!errCounts || typeof errCounts !== "object") errCounts = {};
+let statSum = loadJSON(KEY_STAT_SUM, { totalAnswered: 0, totalCorrect: 0 });
+if(!statSum || typeof statSum !== "object") statSum = { totalAnswered: 0, totalCorrect: 0 };
+let hiddenFcSet = new Set(loadJSON(KEY_FC_HIDE, []));
+let prefs = loadJSON(KEY_PREF, {
+  count: 20,
+  mode: "practice",
+  mainPick: "quiz", // "quiz" | "order" | "listen" | "exam"
+  onlyWrong: false,
+  shuffleOpts: false,
+  cat: "all",
+  level: "all",
+  voice: "en-GB",
+  rate: 0.94,
+  settingsOpen: false
+});
+if(!prefs || typeof prefs !== "object") prefs = {};
+if(!(Number(prefs.rate) > 0)) prefs.rate = 0.94;
+
+function recordWrong(qid){
+  wrongIds.add(qid);
+  errCounts[qid] = (Number(errCounts[qid]) || 0) + 1;
+  saveJSON(KEY_WRONG, Array.from(wrongIds));
+  saveJSON(KEY_ERR_CNT, errCounts);
+}
+function recordRight(qid){
+  wrongIds.delete(qid);
+  saveJSON(KEY_WRONG, Array.from(wrongIds));
+}
+function recordAttempt(qid, isCorrect){
+  statSum.totalAnswered = (Number(statSum.totalAnswered) || 0) + 1;
+  if(isCorrect){
+    statSum.totalCorrect = (Number(statSum.totalCorrect) || 0) + 1;
+    recordRight(qid);
+  }else{
+    recordWrong(qid);
+  }
+  saveJSON(KEY_STAT_SUM, statSum);
+}
+
+const $ = s => document.querySelector(s);
+const toastEl = $("#toast");
+let toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2300);
+}
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function showScreen(id){
+  stopTimer();
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+/* 朗讀 (TTS) */
+function speak(text){
+  const str = String(text || "").replace(/_{2,}/g, " blank ").trim();
+  if(!str) return;
+  if(!("speechSynthesis" in window)){
+    toast("呢個瀏覽器唔支援語音朗讀");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(str);
+  u.lang = prefs.voice || "en-GB";
+  u.rate = Number(prefs.rate) > 0 ? Number(prefs.rate) : 0.94;
+  window.speechSynthesis.speak(u);
+}
+
+/* 題目篩選 */
+function getAllQuestions(){
+  const b = BUILTIN.map((q, i) => ({
+    level: "B1",
+    cat: "vocab",
+    ...q,
+    id: q.id || ("b_" + i),
+    source: "builtin"
+  }));
+  const u = userQs.map((q, i) => ({
+    level: q.level || "B1",
+    cat: q.cat || "vocab",
+    ...q,
+    id: q.id || ("u_" + i),
+    source: "user"
+  }));
+  return [...b, ...u];
+}
+
+function filterQuestions(all){
+  return all.filter(q => {
+    if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
+    if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
+    if(prefs.cat === "builtin" && q.source !== "builtin") return false;
+    if(prefs.cat === "user" && q.source !== "user") return false;
+    if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return false;
+    if(prefs.onlyWrong && !wrongIds.has(q.id)) return false;
+    return true;
+  });
+}
+
+function catLabel(v){
+  return ({ all:"全部分類", grammar:"文法題", vocab:"詞彙／搭配", builtin:"題庫包題", user:"自創題" })[v] || "全部分類";
+}
+function levelLabel(v){
+  return v && v !== "all" ? v : "全部程度";
+}
+function voiceLabel(v){
+  return v === "en-US" ? "美式英文" : "英式英文";
+}
+
+function updateHome(){
+  const all = getAllQuestions();
+  const matched = filterQuestions(all);
+  $("#homeStats").textContent = `題庫共 ${all.length} 題（題庫包 ${BUILTIN.length}・自加 ${userQs.length}）｜目前篩選符合 ${matched.length} 題`;
+  $("#emptyNote").hidden = (all.length + BUILTIN_ORDERS.length) > 0;
+  const idSet = new Set(all.map(q => q.id));
+  const wrongN = [...wrongIds].filter(id => idSet.has(id)).length;
+  $("#wrongN").textContent = wrongN;
+  $("#storeWarn").hidden = storageOk;
+
+  $("#catFilter").value = prefs.cat || "all";
+  $("#levelFilter").value = prefs.level || "all";
+  $("#voiceAccent").value = prefs.voice || "en-GB";
+  $("#voiceRate").value = String(Number(prefs.rate) > 0 ? prefs.rate : 0.94);
+  if($("#voiceRate").value === "") $("#voiceRate").value = "0.94";
+  $("#onlyWrong").checked = Boolean(prefs.onlyWrong) && wrongN > 0;
+  $("#shuffleOpts").checked = Boolean(prefs.shuffleOpts);
+
+  const pickVal = prefs.mainPick || "quiz";
+  document.querySelectorAll('input[name="mainPick"]').forEach(r => {
+    r.checked = r.value === pickVal;
+    const lbl = r.closest(".pick-mode");
+    if(lbl) lbl.classList.toggle("selected", r.checked);
+  });
+
+  const isOpen = Boolean(prefs.settingsOpen);
+  $("#settingsBox").classList.toggle("open", isOpen);
+  $("#settingsToggle").setAttribute("aria-expanded", String(isOpen));
+  $("#settingsBody").hidden = !isOpen;
+
+  const modeVal = prefs.mode === "study" ? "study" : "practice";
+  const radio = document.querySelector(`input[name="mode"][value="${modeVal}"]`);
+  if(radio) radio.checked = true;
+
+  const maxC = Math.max(1, matched.length || all.length);
+  const countInput = $("#count");
+  countInput.max = String(maxC);
+  let c = Number(prefs.count) || 20;
+  if(c > maxC) c = maxC;
+  if(c < 1) c = 1;
+  countInput.value = String(c);
+
+  const drawText = pickVal === "exam" ? "連環考場(52+6+12)" : `抽${c}題`;
+  $("#settingsSummary").textContent = `${catLabel(prefs.cat)}・${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
+}
+
+function savePrefs(){
+  const modeEl = document.querySelector('input[name="mode"]:checked');
+  const pickEl = document.querySelector('input[name="mainPick"]:checked');
+  prefs = {
+    count: Math.max(1, Number($("#count").value) || 20),
+    mode: modeEl ? modeEl.value : "practice",
+    mainPick: pickEl ? pickEl.value : "quiz",
+    onlyWrong: $("#onlyWrong").checked,
+    shuffleOpts: $("#shuffleOpts").checked,
+    cat: $("#catFilter").value,
+    level: $("#levelFilter").value,
+    voice: $("#voiceAccent").value,
+    rate: Number($("#voiceRate").value) || 0.94,
+    settingsOpen: Boolean(prefs.settingsOpen)
+  };
+  saveJSON(KEY_PREF, prefs);
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* 連環闖關狀態（選擇題 → 排序題 → 聽力題） */
+let gauntlet = null;
+
+function launchSelectedMode(){
+  savePrefs();
+  const pick = prefs.mainPick || "quiz";
+  gauntlet = null;
+
+  if(pick === "exam"){
+    gauntlet = {
+      active: true,
+      stage: "quiz", // "quiz" -> "order" -> "listen"
+      quizSummary: null,
+      orderSummary: null,
+      listenSummary: null
+    };
+    const started = startQuiz(true, () => completeGauntletStage("quiz", { rightCount: 0, total: 0, sec: 0 }));
+    if(!started) gauntlet = null;
+  }else if(pick === "order"){
+    initOrderSession(false, null);
+    showScreen("#s-order");
+    renderOrder();
+  }else if(pick === "listen"){
+    initListenSession(false, null);
+    showScreen("#s-listen");
+    renderListen();
+  }else{
+    startQuiz(false, null);
+  }
+}
+
+function completeGauntletStage(stage, summary){
+  if(!gauntlet || !gauntlet.active) return;
+  if(stage === "quiz"){
+    gauntlet.quizSummary = summary;
+    gauntlet.stage = "order";
+    initOrderSession(true, () => completeGauntletStage("order", { done: orderPool.length, total: orderPool.length }));
+    showScreen("#s-order");
+    renderOrder();
+    toast("第 1 關（選擇題）完成，進入第 2 關：排序題！");
+  }else if(stage === "order"){
+    gauntlet.orderSummary = summary;
+    gauntlet.stage = "listen";
+    initListenSession(true, () => completeGauntletStage("listen", { done: listenExamItems.length, total: listenExamItems.length }));
+    showScreen("#s-listen");
+    renderListen();
+    toast("第 2 關（排序題）完成，進入第 3 關：聽力題！");
+  }else if(stage === "listen"){
+    gauntlet.listenSummary = summary;
+    renderGauntletFinal();
+  }
+}
+
+function renderGauntletFinal(){
+  stopTimer();
+  const qS = (gauntlet && gauntlet.quizSummary) || { rightCount: 0, total: 0, sec: 0 };
+  const oS = (gauntlet && gauntlet.orderSummary) || { done: 0, total: 0 };
+  const lS = (gauntlet && gauntlet.listenSummary) || { done: 0, total: 0 };
+  const qPct = qS.total ? Math.round((qS.rightCount / qS.total) * 100) : 0;
+
+  $("#resultBody").innerHTML = `
+    <button type="button" class="linkbtn" id="gHome">← 返回首頁</button>
+    <h1>模擬考試連環闖關完成</h1>
+    <div class="exam-banner">已完成全部 3 關考場測試（選擇題 → 排序題 → 聽力題）</div>
+    <div class="stats-card">
+      <p class="aline"><b>第 1 關・選擇題（45s/題）：</b>${qS.rightCount} / ${qS.total}（${qPct}%）・用時 ${fmtSec(qS.sec || 0)}</p>
+      <p class="aline"><b>第 2 關・排序題（1:15/題）：</b>已完成 ${oS.done} / ${oS.total} 題</p>
+      <p class="aline"><b>第 3 關・聽力題（1:45/題・限聽2次）：</b>已完成 ${lS.done} / ${lS.total} 題</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="gAgain">再挑戰一次連環闖關</button>
+      <button type="button" class="btn ghost" id="gBack">返首頁</button>
+    </div>
+  `;
+  $("#gHome").onclick = $("#gBack").onclick = () => {
+    gauntlet = null;
+    showScreen("#s-home");
+    updateHome();
+  };
+  $("#gAgain").onclick = () => {
+    prefs.mainPick = "exam";
+    launchSelectedMode();
+  };
+  showScreen("#s-result");
+}
+
+/* 計時器管理 */
+let timerId = null;
+let secLeft = 0;
+let onExpireFn = null;
+
+function fmtSec(s){
+  const n = Math.max(0, Math.floor(s));
+  const m = Math.floor(n / 60);
+  const r = n % 60;
+  return m > 0 ? `${m}:${String(r).padStart(2, "0")}` : `${r}s`;
+}
+
+function stopTimer(){
+  if(timerId !== null){
+    clearInterval(timerId);
+    timerId = null;
+  }
+  onExpireFn = null;
+}
+
+function startCountdown(seconds, onTick, onExpire){
+  stopTimer();
+  secLeft = seconds;
+  onExpireFn = onExpire;
+  if(onTick) onTick(secLeft);
+  timerId = setInterval(() => {
+    secLeft--;
+    if(onTick) onTick(secLeft);
+    if(secLeft <= 0){
+      const cb = onExpireFn;
+      stopTimer();
+      if(cb) cb();
+    }
+  }, 1000);
+}
+
+function parseVocab(str){
+  if(!str) return [];
+  return String(str).split(/[；;]+/).map(part => part.trim()).filter(Boolean).map(part => {
+    const eq = part.indexOf("=");
+    if(eq === -1) return { word: part, rest: "" };
+    return { word: part.slice(0, eq).trim(), rest: part.slice(eq + 1).trim() };
+  });
+}
+
+/* 選擇題（模擬考試：52 題・每題 45 秒・唔畀返轉頭） */
+let quizState = null;
+let quizFinishCallback = null;
+const LETTERS = ["A", "B", "C", "D"];
+
+function startQuiz(isExam, onFinish){
+  const examFlag = Boolean(isExam);
+  quizFinishCallback = typeof onFinish === "function" ? onFinish : null;
+
+  const all = getAllQuestions();
+  let pool = examFlag
+    ? all.filter(q => {
+        if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
+        if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
+        if(prefs.cat === "builtin" && q.source !== "builtin") return false;
+        if(prefs.cat === "user" && q.source !== "user") return false;
+        if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return false;
+        return true;
+      })
+    : filterQuestions(all);
+
+  if(!pool.length) pool = all;
+  if(!pool.length){
+    toast("呢個篩選條件搵唔到題目");
+    return false;
+  }
+
+  const targetCount = examFlag ? 52 : prefs.count;
+  pool = shuffle(pool).slice(0, Math.min(targetCount, pool.length));
+  const effectiveMode = examFlag ? "exam" : (prefs.mode === "study" ? "study" : "practice");
+
+  const items = pool.map(q => {
+    const baseOpts = q.options.map((txt, idx) => ({
+      text: txt,
+      origLetter: LETTERS[idx]
+    }));
+    const ordered = prefs.shuffleOpts ? shuffle(baseOpts) : baseOpts;
+    const mapped = ordered.map((o, i) => ({
+      letter: LETTERS[i],
+      text: o.text,
+      isCorrect: o.origLetter === q.answer
+    }));
+    return {
+      q,
+      opts: mapped,
+      picked: null,
+      spentSec: 0
+    };
+  });
+
+  quizState = {
+    mode: effectiveMode,
+    realExam: examFlag,
+    perItemSec: examFlag ? 45 : 0,
+    qStartMs: Date.now(),
+    items,
+    idx: 0
+  };
+  showScreen("#s-quiz");
+  renderQuestion();
+  return true;
+}
+
+function recordCurrentQuestionTime(){
+  if(!quizState) return;
+  const cur = quizState.items[quizState.idx];
+  if(!cur) return;
+  const elapsed = Math.max(0, Math.round((Date.now() - quizState.qStartMs) / 1000));
+  cur.spentSec = (cur.spentSec || 0) + elapsed;
+  quizState.qStartMs = Date.now();
+}
+
+function formatStem(stem, fillText){
+  const escaped = esc(stem);
+  if(/_{2,}/.test(escaped)){
+    if(fillText){
+      return escaped.replace(/_{2,}/, `<span class="blank filled">${esc(fillText)}</span>`);
+    }
+    return escaped.replace(/_{2,}/, `<span class="blank"></span>`);
+  }
+  return escaped + (fillText ? ` <span class="blank filled">${esc(fillText)}</span>` : "");
+}
+
+function renderQuestion(){
+  if(!quizState) return;
+  const { mode, realExam, perItemSec, items, idx } = quizState;
+  const cur = items[idx];
+  const { q, opts, picked } = cur;
+  quizState.qStartMs = Date.now();
+
+  const correctOpt = opts.find(o => o.isCorrect);
+  const showResultNow = !realExam && ((mode === "practice" && picked !== null) || mode === "study");
+  const fillVal = showResultNow && correctOpt ? correctOpt.text : "";
+
+  const pct = Math.round(((idx + 1) / items.length) * 100);
+  const stageTag = (gauntlet && gauntlet.active) ? "第1/3關・選擇題・45s/題" : (realExam ? "模擬考試・45s/題" : (mode === "practice" ? "選題練習" : "溫書模式"));
+
+  let optsHtml = opts.map(o => {
+    const isPicked = picked === o.letter;
+    let cls = "opt";
+    let mark = "";
+    if(showResultNow){
+      cls += " locked";
+      if(o.isCorrect){
+        cls += " correct";
+        mark = "✓";
+      }else if(isPicked){
+        cls += " wrong";
+        mark = "✕";
+      }else{
+        cls += " dim";
+      }
+    }else if(isPicked){
+      cls += " picked";
+    }
+    return `<div class="opt-wrap">
+      <button type="button" class="${cls}" data-letter="${o.letter}" ${showResultNow ? "disabled" : ""}>
+        <span class="badge">${o.letter}</span>
+        <span class="txt"><span>${esc(o.text)}</span></span>
+        <span class="mark">${mark}</span>
+      </button>
+      <button type="button" class="tts-btn" data-speak="${esc(o.text)}" title="朗讀選項" aria-label="朗讀選項">🔊</button>
+    </div>`;
+  }).join("");
+
+  let fbHtml = "";
+  if(showResultNow){
+    const isRight = picked !== null && opts.some(o => o.letter === picked && o.isCorrect);
+    const vList = parseVocab(q.vocab);
+    const vChips = vList.length
+      ? `<div class="vocab">${vList.map(v => `<span class="vchip"><b>${esc(v.word)}</b>${esc(v.rest)}<button type="button" class="tts-btn" style="width:26px;height:26px;font-size:13px" data-speak="${esc(v.word)}" aria-label="朗讀生字">🔊</button></span>`).join("")}</div>`
+      : "";
+    const fbCls = mode === "study" ? "fb" : (isRight ? "fb ok" : "fb bad");
+    const verdictText = mode === "study"
+      ? `答案：${correctOpt ? correctOpt.letter : q.answer}`
+      : (isRight ? "答啱咗！" : `答錯咗（正確答案：${correctOpt ? correctOpt.letter : q.answer}｜累計錯 ${errCounts[q.id] || 1} 次）`);
+    fbHtml = `<div class="${fbCls}">
+      <p class="verdict">${verdictText}</p>
+      ${q.explain ? `<p class="why">${esc(q.explain)} <button type="button" class="tts-btn" style="width:26px;height:26px;font-size:13px" data-speak="${esc(q.explain)}" aria-label="朗讀解釋">🔊</button></p>` : ""}
+      ${vChips}
+    </div>`;
+  }
+
+  const nextLabel = idx === items.length - 1
+    ? ((gauntlet && gauntlet.active) ? "完成第 1 關 →" : (mode === "exam" ? "交卷睇成績" : "完成"))
+    : "下一題 →";
+
+  $("#quizBody").innerHTML = `
+    <div class="topline">
+      <button type="button" class="linkbtn" id="quitQuiz">← 結束</button>
+      <span class="chip">${esc(stageTag)}・${esc(q.level || "B1")}・${q.cat === "grammar" ? "文法" : "詞彙"}</span>
+      ${realExam ? `<span class="timer" id="qTimer">${fmtSec(perItemSec)}</span>` : ""}
+      <span class="count">${idx + 1} / ${items.length}</span>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="stem-row">
+      <div class="stem">${formatStem(q.q, fillVal)}</div>
+      <button type="button" class="tts-btn" data-speak="${esc(q.q)}" title="朗讀題目" aria-label="朗讀題目">🔊</button>
+    </div>
+    <div class="opts">${optsHtml}</div>
+    ${fbHtml}
+    <div class="nav">
+      ${realExam ? "" : `<button type="button" class="btn ghost" id="prevQ" ${idx === 0 ? "disabled" : ""}>← 上一題</button>`}
+      <button type="button" class="btn" id="nextQ">${nextLabel}</button>
+    </div>
+  `;
+
+  $("#quitQuiz").onclick = () => {
+    stopTimer();
+    quizState = null;
+    gauntlet = null;
+    showScreen("#s-home");
+    updateHome();
+  };
+
+  $("#quizBody").querySelectorAll("[data-speak]").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      speak(btn.getAttribute("data-speak"));
+    };
+  });
+
+  $("#quizBody").querySelectorAll(".opt").forEach(btn => {
+    btn.onclick = () => {
+      if(mode === "study") return;
+      if(!realExam && mode === "practice" && cur.picked !== null) return;
+      const letter = btn.getAttribute("data-letter");
+      cur.picked = letter;
+      if(!realExam && mode === "practice"){
+        const chosen = opts.find(o => o.letter === letter);
+        recordAttempt(q.id, Boolean(chosen && chosen.isCorrect));
+      }
+      if(realExam){
+        $("#quizBody").querySelectorAll(".opt").forEach(b => b.classList.toggle("picked", b.getAttribute("data-letter") === letter));
+      }else{
+        renderQuestion();
+      }
+    };
+  });
+
+  const prevBtn = $("#prevQ");
+  if(prevBtn){
+    prevBtn.onclick = () => {
+      if(idx > 0){
+        recordCurrentQuestionTime();
+        quizState.idx--;
+        renderQuestion();
+      }
+    };
+  }
+
+  function advanceNext(){
+    recordCurrentQuestionTime();
+    if(idx < items.length - 1){
+      quizState.idx++;
+      renderQuestion();
+    }else{
+      finishQuiz();
+    }
+  }
+
+  $("#nextQ").onclick = advanceNext;
+
+  if(realExam){
+    startCountdown(perItemSec, rem => {
+      const el = $("#qTimer");
+      if(el){
+        el.textContent = fmtSec(rem);
+        el.classList.toggle("urgent", rem <= 10);
+      }
+    }, advanceNext);
+  }
+}
+
+function finishQuiz(){
+  stopTimer();
+  if(!quizState) return;
+  recordCurrentQuestionTime();
+  const { mode, realExam, items } = quizState;
+  let rightCount = 0;
+  let answeredCount = 0;
+  let totalSec = 0;
+
+  items.forEach(it => {
+    totalSec += (it.spentSec || 0);
+    if(it.picked !== null){
+      answeredCount++;
+      const chosen = it.opts.find(o => o.letter === it.picked);
+      const ok = Boolean(chosen && chosen.isCorrect);
+      if(ok) rightCount++;
+      if(mode === "exam") recordAttempt(it.q.id, ok);
+    }else if(mode === "exam"){
+      recordAttempt(it.q.id, false);
+    }
+  });
+  updateHome();
+
+  const total = items.length;
+  if(gauntlet && gauntlet.active && typeof quizFinishCallback === "function"){
+    const cb = quizFinishCallback;
+    quizFinishCallback = null;
+    quizState = null;
+    cb({ rightCount, total, sec: totalSec });
+    return;
+  }
+
+  const pct = total ? Math.round((rightCount / total) * 100) : 0;
+  const avgSec = total ? (totalSec / total).toFixed(1) : "0.0";
+
+  const reviewHtml = items.map((it, i) => {
+    const correctOpt = it.opts.find(o => o.isCorrect);
+    const pickedOpt = it.opts.find(o => o.letter === it.picked);
+    const isRight = Boolean(pickedOpt && pickedOpt.isCorrect);
+    const statusText = mode === "study"
+      ? "溫書"
+      : (it.picked === null ? "未作答／逾時" : (isRight ? "✓ 答啱" : "✕ 答錯"));
+    const cnt = errCounts[it.q.id] || 0;
+    return `<div class="review">
+      <span class="chip">第 ${i + 1} 題・${esc(statusText)}・${it.spentSec || 0}s${cnt ? `・累計錯 ${cnt} 次` : ""}</span>
+      <div class="stem">${formatStem(it.q.q, correctOpt ? correctOpt.text : "")}</div>
+      ${mode !== "study" ? `<p class="pick-line">你嘅選擇：<b>${it.picked ? `${esc(it.picked)}. ${esc(pickedOpt ? pickedOpt.text : "")}` : "—"}</b>｜正確答案：<b>${correctOpt ? `${esc(correctOpt.letter)}. ${esc(correctOpt.text)}` : esc(it.q.answer)}</b></p>` : ""}
+      ${it.q.explain ? `<p class="why">${esc(it.q.explain)}</p>` : ""}
+    </div>`;
+  }).join("");
+
+  $("#resultBody").innerHTML = `
+    <button type="button" class="linkbtn" id="resHome">← 返回首頁</button>
+    <h1>${realExam ? "模擬考試結果" : "練習結果"}</h1>
+    <div class="score">${mode === "study" ? `${total} 題` : `${rightCount} / ${total}`}</div>
+    <p class="sub">${mode === "study" ? "已完成溫書" : `準確率 ${pct}%（已作答 ${answeredCount} 題，錯題本現有 ${wrongIds.size} 題）`}<br>總用時 <b>${fmtSec(totalSec)}</b>｜平均每題 <b>${avgSec}s</b></p>
+    <div class="row">
+      <button type="button" class="btn" id="resAgain">再做一次</button>
+      <button type="button" class="btn ghost" id="resBackHome">返首頁</button>
+    </div>
+    <h2>題目回顧</h2>
+    ${reviewHtml}
+  `;
+
+  $("#resHome").onclick = $("#resBackHome").onclick = () => {
+    quizState = null;
+    showScreen("#s-home");
+    updateHome();
+  };
+  $("#resAgain").onclick = () => startQuiz(realExam);
+  showScreen("#s-result");
+}
+
+/* 錯題統計與 SVG 圓形圖 */
+function buildPieSvg(slices){
+  const total = slices.reduce((sum, s) => sum + s.value, 0);
+  if(!total){
+    return `<svg width="144" height="144" viewBox="0 0 144 144" aria-label="未有錯誤數據">
+      <circle cx="72" cy="72" r="56" fill="none" stroke="var(--line)" stroke-width="24"></circle>
+      <text x="72" y="77" text-anchor="middle" fill="var(--muted)" font-size="13">0 錯</text>
+    </svg>`;
+  }
+  const cx = 72, cy = 72, r = 56;
+  let angle = -Math.PI / 2;
+  const paths = slices.filter(s => s.value > 0).map(s => {
+    const frac = s.value / total;
+    const sweep = frac * Math.PI * 2;
+    if(frac >= 0.9999){
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"></circle>`;
+    }
+    const x1 = cx + r * Math.cos(angle);
+    const y1 = cy + r * Math.sin(angle);
+    const x2 = cx + r * Math.cos(angle + sweep);
+    const y2 = cy + r * Math.sin(angle + sweep);
+    const large = sweep > Math.PI ? 1 : 0;
+    angle += sweep;
+    return `<path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${s.color}" stroke-width="24"></path>`;
+  }).join("");
+
+  return `<svg width="144" height="144" viewBox="0 0 144 144" aria-label="錯題分佈圓形圖">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)" stroke-width="24" opacity="0.25"></circle>
+    ${paths}
+    <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="15">${total} 次</text>
+  </svg>`;
+}
+
+let statsDim = "cat";
+
+function renderStats(){
+  const all = getAllQuestions();
+  const byId = new Map(all.map(q => [q.id, q]));
+
+  const answered = Number(statSum.totalAnswered) || 0;
+  const correct = Number(statSum.totalCorrect) || 0;
+  const overallAcc = answered ? Math.round((correct / answered) * 100) : 0;
+  const totalErrs = Object.values(errCounts).reduce((a, b) => a + (Number(b) || 0), 0);
+
+  const palette = ["#1f4fd8", "#c8321f", "#12703f", "#d9822b", "#7c3aed"];
+  let slices = [];
+  if(statsDim === "level"){
+    slices = DEFAULT_LEVELS.map((lv, i) => {
+      let val = 0;
+      Object.entries(errCounts).forEach(([qid, cnt]) => {
+        const q = byId.get(qid);
+        if(q && (q.level || "B1") === lv) val += Number(cnt) || 0;
+      });
+      return { label: `${lv} 程度`, value: val, color: palette[i % palette.length] };
+    });
+  }else{
+    let gVal = 0, vVal = 0;
+    Object.entries(errCounts).forEach(([qid, cnt]) => {
+      const q = byId.get(qid);
+      if(!q) return;
+      if(q.cat === "grammar") gVal += Number(cnt) || 0;
+      else vVal += Number(cnt) || 0;
+    });
+    slices = [
+      { label: "文法題", value: gVal, color: "#1f4fd8" },
+      { label: "詞彙／搭配", value: vVal, color: "#c8321f" }
+    ];
+  }
+
+  const legendHtml = slices.map(s => {
+    const pct = totalErrs ? Math.round((s.value / totalErrs) * 100) : 0;
+    return `<div class="leg-row">
+      <span><i class="leg-dot" style="background:${s.color}"></i>${esc(s.label)}</span>
+      <b>${s.value} 次（${pct}%）</b>
+    </div>`;
+  }).join("");
+
+  const ranked = Object.entries(errCounts)
+    .map(([qid, cnt]) => ({ q: byId.get(qid), cnt: Number(cnt) || 0 }))
+    .filter(x => x.q && x.cnt > 0)
+    .sort((a, b) => b.cnt - a.cnt);
+
+  const listHtml = ranked.length ? ranked.map(r => `
+    <div class="err-item">
+      <div class="topline">
+        <span class="chip">${esc(r.q.level || "B1")}・${r.q.cat === "grammar" ? "文法" : "詞彙"}${r.q.topic ? "・" + esc(r.q.topic) : ""}</span>
+        <span class="err-badge">錯 ${r.cnt} 次</span>
+      </div>
+      <div style="margin-top:6px"><b>${esc(r.q.q)}</b></div>
+      <div class="small muted" style="margin-top:4px">答案：${esc(r.q.answer)}${r.q.explain ? "｜" + esc(r.q.explain) : ""}</div>
+    </div>
+  `).join("") : `<p class="muted">暫時未有錯題記錄，去做幾題練習或模擬考試試吓。</p>`;
+
+  $("#statsBody").innerHTML = `
+    <button type="button" class="linkbtn" id="stBack">← 返回</button>
+    <h1>錯題統計與圓形圖</h1>
+    <p class="sub">累計作答 <b>${answered}</b> 題｜整體正確率 <b>${overallAcc}%</b>｜累計錯誤 <b>${totalErrs}</b> 次</p>
+
+    <div class="stats-card">
+      <div class="topline" style="margin-bottom:12px">
+        <b>錯誤分佈圓形圖</b>
+        <select class="inline-sel" id="statsDimSel" aria-label="圖表維度">
+          <option value="cat" ${statsDim === "cat" ? "selected" : ""}>按文法／詞彙分佈</option>
+          <option value="level" ${statsDim === "level" ? "selected" : ""}>按 A1–C1 程度分佈</option>
+        </select>
+      </div>
+      <div class="chart-box">
+        ${buildPieSvg(slices)}
+        <div class="legend">${legendHtml}</div>
+      </div>
+    </div>
+
+    <h2>高頻錯題排行（共 ${ranked.length} 題）</h2>
+    <div class="stats-card">${listHtml}</div>
+  `;
+
+  $("#stBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+  $("#statsDimSel").onchange = e => { statsDim = e.target.value; renderStats(); };
+}
+
+/* 鍵盤快捷鍵 */
+document.addEventListener("keydown", e => {
+  if(!$("#s-quiz").classList.contains("active") || !quizState) return;
+  if(["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  const k = e.key.toUpperCase();
+  const cur = quizState.items[quizState.idx];
+  const map = { "1":"A", "A":"A", "2":"B", "B":"B", "3":"C", "C":"C", "4":"D", "D":"D" };
+  if(map[k] && quizState.mode !== "study" && (quizState.realExam || cur.picked === null)){
+    const btn = $("#quizBody").querySelector(`.opt[data-letter="${map[k]}"]`);
+    if(btn && !btn.disabled){
+      e.preventDefault();
+      btn.click();
+    }
+  }else if(e.key === "ArrowRight" || (e.key === "Enter" && !quizState.realExam && quizState.mode === "practice" && cur.picked !== null)){
+    e.preventDefault();
+    $("#nextQ").click();
+  }else if(e.key === "ArrowLeft" && !quizState.realExam){
+    const prev = $("#prevQ");
+    if(prev && !prev.disabled){
+      e.preventDefault();
+      prev.click();
+    }
+  }
+});
+
+/* 排序練習（模擬考試：6 題・每題 75 秒・唔畀返轉頭） */
+function getAllOrders(){
+  return [...BUILTIN_ORDERS, ...userOrders];
+}
+let orderPool = [], orderIdx = 0, orderPicked = [], orderChecked = false, orderExam = false, orderFinishCallback = null;
+
+function initOrderSession(isExam, onFinish){
+  const all = getAllOrders();
+  orderExam = Boolean(isExam);
+  orderFinishCallback = typeof onFinish === "function" ? onFinish : null;
+  orderPool = orderExam ? shuffle(all).slice(0, Math.min(6, all.length)) : all;
+  orderIdx = 0;
+  orderPicked = [];
+  orderChecked = false;
+}
+
+function renderOrder(){
+  if(!orderPool.length){
+    if(orderExam && typeof orderFinishCallback === "function"){
+      const cb = orderFinishCallback;
+      orderFinishCallback = null;
+      cb({ done: 0, total: 0 });
+      return;
+    }
+    $("#orderBody").innerHTML = `<button type="button" class="linkbtn" id="ordBack">← 返回</button><h1>排序練習</h1><p class="muted">暫時未有排序題。</p>`;
+    $("#ordBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+    return;
+  }
+  const q = orderPool[orderIdx];
+  const totalSlots = q.items.length;
+  const pickedObjs = orderPicked.map(id => q.items.find(x => x.id === id)).filter(Boolean);
+  const poolItems = q.items.filter(x => !orderPicked.includes(x.id));
+
+  const slotsHtml = Array.from({ length: totalSlots }, (_, i) => {
+    const num = i + 1;
+    const item = pickedObjs[i];
+    let cls = "oslot";
+    let mark = "";
+    if(orderChecked && item){
+      const right = q.items[i].id === item.id;
+      cls += right ? " good" : " bad";
+      mark = `<span class="omark">${right ? "✓" : "✕"}</span>`;
+    }
+    if(!item){
+      return `<div class="${cls}"><span class="on">${num}</span><div class="oempty">揀下面句子放入第 ${num} 句</div></div>`;
+    }
+    return `<div class="${cls}"><span class="on">${num}</span><button type="button" class="ocard" data-remove="${esc(item.id)}">${esc(item.text)}</button>${mark}</div>`;
+  }).join("");
+
+  const poolHtml = poolItems.map(it =>
+    `<div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
+      <button type="button" class="ocard" style="margin:0;flex:1" data-add="${esc(it.id)}">${esc(it.text)}</button>
+      <button type="button" class="tts-btn" data-speak="${esc(it.text)}" aria-label="朗讀句子">🔊</button>
+    </div>`
+  ).join("");
+
+  const ansHtml = (orderChecked && !orderExam) ? `<div class="answer">
+    <p class="verdict">參考次序</p>
+    <p class="aline"><b>首句：</b>${esc(q.first)}</p>
+    ${q.items.map((it, idx) => {
+      const cueHtml = it.cue ? esc(it.text).replace(new RegExp(esc(it.cue), "i"), m => `<mark class="cue">${m}</mark>`) : esc(it.text);
+      return `<p class="aline"><b>${idx + 2}.</b> ${cueHtml}${it.why ? `<span class="why">${esc(it.why)}</span>` : ""}</p>`;
+    }).join("")}
+  </div>` : "";
+
+  const stageLabel = (gauntlet && gauntlet.active) ? "第2/3關・排序・1:15/題" : (orderExam ? "模擬考試排序・1:15/題" : "排序練習");
+
+  function goNextOrder(){
+    if(orderIdx < orderPool.length - 1){
+      orderIdx++;
+      orderPicked = [];
+      orderChecked = false;
+      renderOrder();
+    }else{
+      stopTimer();
+      if(orderExam && typeof orderFinishCallback === "function"){
+        const cb = orderFinishCallback;
+        orderFinishCallback = null;
+        cb({ done: orderPool.length, total: orderPool.length });
+      }else{
+        toast("已完成排序練習！");
+        showScreen("#s-home");
+        updateHome();
+      }
+    }
+  }
+
+  $("#orderBody").innerHTML = `
+    <div class="topline">
+      <button type="button" class="linkbtn" id="ordBack">← 結束</button>
+      <span class="chip">${esc(stageLabel)}・${esc(q.topic || "")}</span>
+      ${orderExam ? `<span class="timer" id="ordTimer">1:15</span>` : ""}
+      <span class="count">${orderIdx + 1} / ${orderPool.length}</span>
+    </div>
+    <h1>句子排序</h1>
+    <div class="ofix">
+      <span class="on">1</span>
+      <div class="otext"><b>${esc(q.first)}</b></div>
+      <button type="button" class="tts-btn" data-speak="${esc(q.first)}" aria-label="朗讀首句">🔊</button>
+    </div>
+    <div class="oslots">${slotsHtml}</div>
+    <div class="opool">${poolHtml || `<p class="small muted">已排晒全部句子，可以按「${orderExam ? "下一題" : "對答案"}」或點上面句子拎返落嚟。</p>`}</div>
+    ${ansHtml}
+    <div class="row">
+      ${orderExam ? "" : `<button type="button" class="btn ghost" id="ordReset">重設</button>`}
+      ${orderExam
+        ? `<button type="button" class="btn" id="ordNextExam">${orderIdx === orderPool.length - 1 ? ((gauntlet && gauntlet.active) ? "完成第 2 關 →" : "完成") : "下一題 →"}</button>`
+        : `<button type="button" class="btn" id="ordCheck" ${pickedObjs.length === totalSlots ? "" : "disabled"}>${orderChecked ? "再對一次" : "對答案"}</button>`
+      }
+    </div>
+    ${orderExam ? "" : `<div class="row">
+      <button type="button" class="btn ghost" id="ordPrev" ${orderIdx === 0 ? "disabled" : ""}>← 上一題</button>
+      <button type="button" class="btn ghost" id="ordNext" ${orderIdx === orderPool.length - 1 ? "disabled" : ""}>下一題 →</button>
+    </div>`}
+  `;
+
+  $("#ordBack").onclick = () => { stopTimer(); gauntlet = null; showScreen("#s-home"); updateHome(); };
+  $("#orderBody").querySelectorAll("[data-speak]").forEach(b => {
+    b.onclick = e => { e.stopPropagation(); speak(b.getAttribute("data-speak")); };
+  });
+  $("#orderBody").querySelectorAll("[data-add]").forEach(b => {
+    b.onclick = () => {
+      if(orderChecked) return;
+      orderPicked.push(b.getAttribute("data-add"));
+      renderOrder();
+    };
+  });
+  $("#orderBody").querySelectorAll("[data-remove]").forEach(b => {
+    b.onclick = () => {
+      if(orderChecked || orderExam) return;
+      const id = b.getAttribute("data-remove");
+      orderPicked = orderPicked.filter(x => x !== id);
+      renderOrder();
+    };
+  });
+
+  /* 拖拉排序：按住句子（手機長按約 0.25 秒）拉到想要嘅位置，放手後該句就入嗰個位置，其他句子向下退 */
+  if(!orderChecked){
+    const root = $("#orderBody");
+    root.querySelectorAll(".oslot .ocard[data-remove], .opool .ocard[data-add]").forEach(card => {
+      card.addEventListener("pointerdown", ev => {
+        if(ev.button !== undefined && ev.button !== 0) return;
+        const fromSlot = card.hasAttribute("data-remove");
+        const id = card.getAttribute(fromSlot ? "data-remove" : "data-add");
+        const isTouch = ev.pointerType === "touch";
+        const sx = ev.clientX, sy = ev.clientY;
+        let dragging = false, ghost = null, target = -1, timer = null, offY = 0;
+        const slots = () => [...root.querySelectorAll(".oslot")];
+
+        const begin = () => {
+          dragging = true;
+          const r = card.getBoundingClientRect();
+          offY = sy - r.top;
+          ghost = card.cloneNode(true);
+          ghost.className = "ocard odrag";
+          ghost.removeAttribute("data-remove"); ghost.removeAttribute("data-add");
+          ghost.style.width = r.width + "px";
+          ghost.style.left = r.left + "px";
+          ghost.style.top = r.top + "px";
+          document.body.appendChild(ghost);
+          card.classList.add("dragsrc");
+          if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
+        };
+        const calcTarget = y => {
+          const sl = slots();
+          let idx = 0;
+          sl.forEach((el, i) => { const b = el.getBoundingClientRect(); if(y > b.bottom) idx = i + 1; });
+          const maxIdx = fromSlot ? orderPicked.length - 1 : Math.min(orderPicked.length, totalSlots - 1);
+          return Math.max(0, Math.min(idx, maxIdx));
+        };
+        const onMove = e => {
+          if(e.pointerId !== ev.pointerId) return;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if(!dragging){
+            const moved = Math.hypot(dx, dy);
+            if(isTouch){ if(moved > 10){ cleanup(); } return; }   // 手機：未長按就郁 = 捲動頁面
+            if(moved > 6) begin(); else return;
+          }
+          e.preventDefault();
+          ghost.style.top = (e.clientY - offY) + "px";
+          const sl = slots();
+          const t = calcTarget(e.clientY);
+          if(t !== target){
+            sl.forEach(el => el.classList.remove("odrop"));
+            target = t;
+            if(sl[t]) sl[t].classList.add("odrop");
+          }
+          // 靠近畫面邊緣自動捲動
+          if(e.clientY < 70) window.scrollBy(0, -12);
+          else if(e.clientY > window.innerHeight - 70) window.scrollBy(0, 12);
+        };
+        const blockTouch = e => { if(dragging) e.preventDefault(); };
+        const cleanup = () => {
+          clearTimeout(timer);
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerup", onUp);
+          document.removeEventListener("pointercancel", onCancel);
+          document.removeEventListener("touchmove", blockTouch);
+          if(ghost){ ghost.remove(); ghost = null; }
+          card.classList.remove("dragsrc");
+          slots().forEach(el => el.classList.remove("odrop"));
+        };
+        const onCancel = () => { cleanup(); };
+        const onUp = e => {
+          if(e.pointerId !== ev.pointerId) return;
+          const was = dragging, t = target;
+          cleanup();
+          if(!was) return;           // 冇拖過 → 照舊當作點擊
+          card.__justDragged = true;
+          setTimeout(() => { card.__justDragged = false; }, 0);
+          if(t < 0) return;
+          const arr = orderPicked.filter(x => x !== id);
+          arr.splice(Math.min(t, arr.length), 0, id);
+          orderPicked = arr;
+          renderOrder();
+        };
+        document.addEventListener("pointermove", onMove, { passive: false });
+        document.addEventListener("pointerup", onUp);
+        document.addEventListener("pointercancel", onCancel);
+        document.addEventListener("touchmove", blockTouch, { passive: false });
+        if(isTouch) timer = setTimeout(begin, 250);
+      });
+      card.addEventListener("click", e => { if(card.__justDragged){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      card.addEventListener("contextmenu", e => e.preventDefault());
+    });
+  }
+
+  if(!orderExam){
+    $("#ordReset").onclick = () => { orderPicked = []; orderChecked = false; renderOrder(); };
+    $("#ordCheck").onclick = () => { orderChecked = true; renderOrder(); };
+    $("#ordPrev").onclick = () => { if(orderIdx > 0){ orderIdx--; orderPicked = []; orderChecked = false; renderOrder(); } };
+    $("#ordNext").onclick = () => { if(orderIdx < orderPool.length - 1){ orderIdx++; orderPicked = []; orderChecked = false; renderOrder(); } };
+  }else{
+    $("#ordNextExam").onclick = goNextOrder;
+    startCountdown(75, rem => {
+      const el = $("#ordTimer");
+      if(el){ el.textContent = fmtSec(rem); el.classList.toggle("urgent", rem <= 15); }
+    }, goNextOrder);
+  }
+}
+
+/* 聽力練習（模擬考試：12 題・每題 1:45＝105 秒・限聽 2 次・唔畀返轉頭） */
+let listenCat = "days", listenIdx = 0, showListenHint = false, listenPlaysLeft = 2, listenExamItems = [], listenExam = false, listenFinishCallback = null;
+
+function initListenSession(isExam, onFinish){
+  listenExam = Boolean(isExam);
+  listenFinishCallback = typeof onFinish === "function" ? onFinish : null;
+  showListenHint = false;
+  listenPlaysLeft = 2;
+  if(listenExam){
+    const combined = Object.entries(LISTEN_PACKS).flatMap(([cat, arr]) => arr.map(x => ({ ...x, cat })));
+    listenExamItems = shuffle(combined).slice(0, Math.min(12, combined.length));
+    listenIdx = 0;
+  }else{
+    listenExamItems = [];
+    listenIdx = 0;
+  }
+}
+
+function renderListen(){
+  const arr = listenExam ? listenExamItems : (LISTEN_PACKS[listenCat] || LISTEN_PACKS.days);
+  if(!arr.length){
+    if(listenExam && typeof listenFinishCallback === "function"){
+      const cb = listenFinishCallback;
+      listenFinishCallback = null;
+      cb({ done: 0, total: 0 });
+      return;
+    }
+    $("#listenBody").innerHTML = `<button type="button" class="linkbtn" id="lisBack">← 返回</button><h1>聽力練習</h1><p class="muted">暫時未有題目。</p>`;
+    $("#lisBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+    return;
+  }
+  if(listenIdx >= arr.length) listenIdx = 0;
+  const cur = arr[listenIdx];
+  const stageLabel = (gauntlet && gauntlet.active) ? "第3/3關・聽力・1:45/題・限聽2次" : "模擬考試聽力・1:45/題・限聽2次";
+
+  function goNextListen(){
+    if(listenIdx < arr.length - 1){
+      listenIdx++;
+      showListenHint = false;
+      listenPlaysLeft = 2;
+      renderListen();
+    }else{
+      stopTimer();
+      if(listenExam && typeof listenFinishCallback === "function"){
+        const cb = listenFinishCallback;
+        listenFinishCallback = null;
+        cb({ done: arr.length, total: arr.length });
+      }else{
+        toast("已完成聽力練習！");
+        showScreen("#s-home");
+        updateHome();
+      }
+    }
+  }
+
+  $("#listenBody").innerHTML = `
+    <div class="topline">
+      <button type="button" class="linkbtn" id="lisBack">← 結束</button>
+      ${listenExam
+        ? `<span class="chip">${esc(stageLabel)}</span><span class="timer" id="lisTimer">1:45</span>`
+        : `<select class="inline-sel" id="lisCat" aria-label="聽力類別">
+            <option value="days" ${listenCat === "days" ? "selected" : ""}>星期與時段</option>
+            <option value="times" ${listenCat === "times" ? "selected" : ""}>時間讀法</option>
+            <option value="prices" ${listenCat === "prices" ? "selected" : ""}>金額與折扣</option>
+            <option value="phones" ${listenCat === "phones" ? "selected" : ""}>電話號碼</option>
+          </select>`
+      }
+      <span class="count">${listenIdx + 1} / ${arr.length}</span>
+    </div>
+    <h1>聽力練習</h1>
+    <p class="sub">${listenExam ? `每題限聽 2 次（剩餘 ${listenPlaysLeft} 次），時間到自動下一題。` : "聽完英文讀音，試吓寫低或估係邊個，再撳「顯示答案」。"}</p>
+    <div class="mrow">
+      <div class="mcard">
+        <div><b>第 ${listenIdx + 1} / ${arr.length} 組</b>・<span class="chip">${esc(cur.level || "A2")}</span></div>
+        <div style="margin-top:10px">${showListenHint && !listenExam ? `<b>${esc(cur.label)}</b><div class="small muted">${esc(cur.hint)}</div>` : `<span class="muted">（撳「播放朗讀」聽聽）</span>`}</div>
+      </div>
+      ${listenExam ? "" : `<div class="mbtns">
+        <button type="button" class="mv" id="lisPrev" ${listenIdx === 0 ? "disabled" : ""}>↑</button>
+        <button type="button" class="mv" id="lisNext" ${listenIdx === arr.length - 1 ? "disabled" : ""}>↓</button>
+      </div>`}
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="lisPlay" ${listenExam && listenPlaysLeft <= 0 ? "disabled" : ""}>🔊 播放朗讀${listenExam ? `（餘 ${listenPlaysLeft} 次）` : ""}</button>
+      ${listenExam
+        ? `<button type="button" class="btn ghost" id="lisNextExam">${listenIdx === arr.length - 1 ? ((gauntlet && gauntlet.active) ? "完成連環闖關 →" : "完成") : "下一題 →"}</button>`
+        : `<button type="button" class="btn ghost" id="lisToggle">${showListenHint ? "隱藏答案" : "顯示答案"}</button>`
+      }
+    </div>
+  `;
+
+  $("#lisBack").onclick = () => { stopTimer(); gauntlet = null; showScreen("#s-home"); updateHome(); };
+  $("#lisPlay").onclick = () => {
+    if(listenExam){
+      if(listenPlaysLeft <= 0) return;
+      listenPlaysLeft--;
+      speak(cur.spoken);
+      renderListen();
+    }else{
+      speak(cur.spoken);
+    }
+  };
+
+  if(!listenExam){
+    $("#lisCat").onchange = e => { listenCat = e.target.value; listenIdx = 0; showListenHint = false; renderListen(); };
+    $("#lisPrev").onclick = () => { if(listenIdx > 0){ listenIdx--; showListenHint = false; renderListen(); } };
+    $("#lisNext").onclick = () => { if(listenIdx < arr.length - 1){ listenIdx++; showListenHint = false; renderListen(); } };
+    $("#lisToggle").onclick = () => { showListenHint = !showListenHint; renderListen(); };
+  }else{
+    $("#lisNextExam").onclick = goNextListen;
+    startCountdown(105, rem => {
+      const el = $("#lisTimer");
+      if(el){ el.textContent = fmtSec(rem); el.classList.toggle("urgent", rem <= 20); }
+    }, goNextListen);
+  }
+}
+
+/* Flashcard 生字卡 */
+function buildFlashcards(){
+  const map = new Map();
+  getAllQuestions().forEach(q => {
+    parseVocab(q.vocab).forEach(v => {
+      if(!v.word) return;
+      const parts = v.rest.split("|");
+      const zh = (parts[0] || "").trim();
+      const en = (parts[1] || "").trim();
+      const key = v.word.toLowerCase();
+      if(!map.has(key)){
+        map.set(key, {
+          key,
+          word: v.word,
+          zh,
+          en,
+          level: q.level || "B1",
+          firstChar: v.word.trim().charAt(0).toUpperCase()
+        });
+      }
+    });
+  });
+  return Array.from(map.values());
+}
+
+let fcOrderMode = "random", fcLetter = "ALL", fcLevel = "ALL", fcShowHidden = false, fcDeck = [], fcIdx = 0, fcFlipped = false;
+
+function rebuildFcDeck(){
+  const all = buildFlashcards();
+  const filtered = all.filter(c => {
+    if(!fcShowHidden && hiddenFcSet.has(c.key)) return false;
+    if(fcLetter !== "ALL" && c.firstChar !== fcLetter) return false;
+    if(fcLevel !== "ALL" && c.level !== fcLevel) return false;
+    return true;
+  });
+  fcDeck = fcOrderMode === "random"
+    ? shuffle(filtered)
+    : filtered.sort((a, b) => a.word.localeCompare(b.word, "en", { sensitivity: "base" }));
+  fcIdx = 0;
+  fcFlipped = false;
+}
+
+function renderFlashcard(){
+  const lettersOpt = `<option value="ALL">全部字母 (A-Z)</option>` + "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(ch =>
+    `<option value="${ch}" ${fcLetter === ch ? "selected" : ""}>${ch} 字頭</option>`
+  ).join("");
+  const levelsOpt = `<option value="ALL">全部程度</option>` + DEFAULT_LEVELS.map(lv =>
+    `<option value="${lv}" ${fcLevel === lv ? "selected" : ""}>${lv}</option>`
+  ).join("");
+
+  const cur = fcDeck[fcIdx];
+  const isHidden = cur ? hiddenFcSet.has(cur.key) : false;
+
+  const cardHtml = cur ? `<div class="mrow">
+    <div class="mcard">
+      <div class="fc-meta">
+        <span class="chip">${esc(cur.level)}</span>
+        <span class="small muted">第 ${fcIdx + 1} / ${fcDeck.length} 張</span>
+        ${isHidden ? `<span class="chip" style="border-color:var(--ok);color:var(--ok)">已標記：唔再顯示</span>` : ""}
+      </div>
+      <div class="fc-word" style="margin-top:10px">${esc(cur.word)} <button type="button" class="tts-btn" id="fcSpeakWord" aria-label="朗讀生字">🔊</button></div>
+      ${fcFlipped ? `<div class="fc-back">
+        <div><b>中文：</b>${esc(cur.zh || "（未填中文）")}</div>
+        ${cur.en ? `<div style="margin-top:6px"><b>英文釋義／例：</b>${esc(cur.en)} <button type="button" class="tts-btn" style="width:26px;height:26px;font-size:13px" id="fcSpeakEn" aria-label="朗讀英文釋義">🔊</button></div>` : ""}
+      </div>` : `<p class="small muted" style="margin-top:14px">按「翻轉睇釋義」查看中文與英文解釋。</p>`}
+    </div>
+    <div class="mbtns">
+      <button type="button" class="mv" id="fcPrev" ${fcIdx === 0 ? "disabled" : ""}>↑</button>
+      <button type="button" class="mv" id="fcNext" ${fcIdx >= fcDeck.length - 1 ? "disabled" : ""}>↓</button>
+    </div>
+  </div>
+  <div class="row">
+    <button type="button" class="btn" id="fcFlip">${fcFlipped ? "收起釋義" : "翻轉睇釋義"}</button>
+    <button type="button" class="btn ghost" id="fcHideBtn">${isHidden ? "取消「唔再顯示」" : "已識（唔再顯示）"}</button>
+  </div>` : `<div class="mcard"><p class="muted">呢個篩選條件下暫時冇生字卡（可能已全部標記「唔再顯示」）。</p></div>`;
+
+  $("#fcBody").innerHTML = `
+    <div class="topline">
+      <button type="button" class="linkbtn" id="fcBack">← 返回</button>
+      <span class="chip">已隱藏 ${hiddenFcSet.size} 張</span>
+    </div>
+    <h1>Flashcard 生字卡</h1>
+    <div class="fc-filters">
+      <select id="fcOrderSel" aria-label="抽卡次序">
+        <option value="random" ${fcOrderMode === "random" ? "selected" : ""}>隨機抽卡（唔卡 A 字頭）</option>
+        <option value="az" ${fcOrderMode === "az" ? "selected" : ""}>A → Z 字母順序</option>
+      </select>
+      <select id="fcLetterSel" aria-label="字母篩選">${lettersOpt}</select>
+      <select id="fcLevelSel" aria-label="程度篩選">${levelsOpt}</select>
+      <select id="fcHiddenSel" aria-label="已隱藏顯示">
+        <option value="hide" ${!fcShowHidden ? "selected" : ""}>隱藏已掌握生字</option>
+        <option value="show" ${fcShowHidden ? "selected" : ""}>顯示全部（含已掌握）</option>
+      </select>
+    </div>
+    ${cardHtml}
+  `;
+
+  $("#fcBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+  $("#fcOrderSel").onchange = e => { fcOrderMode = e.target.value; rebuildFcDeck(); renderFlashcard(); };
+  $("#fcLetterSel").onchange = e => { fcLetter = e.target.value; rebuildFcDeck(); renderFlashcard(); };
+  $("#fcLevelSel").onchange = e => { fcLevel = e.target.value; rebuildFcDeck(); renderFlashcard(); };
+  $("#fcHiddenSel").onchange = e => { fcShowHidden = e.target.value === "show"; rebuildFcDeck(); renderFlashcard(); };
+
+  if(cur){
+    $("#fcSpeakWord").onclick = () => speak(cur.word);
+    const spEn = $("#fcSpeakEn");
+    if(spEn) spEn.onclick = () => speak(cur.en);
+    $("#fcFlip").onclick = () => { fcFlipped = !fcFlipped; renderFlashcard(); };
+    $("#fcHideBtn").onclick = () => {
+      if(hiddenFcSet.has(cur.key)){
+        hiddenFcSet.delete(cur.key);
+        toast("已恢復顯示呢張生字卡");
+      }else{
+        hiddenFcSet.add(cur.key);
+        toast("已儲存為「唔再顯示」");
+      }
+      saveJSON(KEY_FC_HIDE, Array.from(hiddenFcSet));
+      rebuildFcDeck();
+      renderFlashcard();
+    };
+    $("#fcPrev").onclick = () => { if(fcIdx > 0){ fcIdx--; fcFlipped = false; renderFlashcard(); } };
+    $("#fcNext").onclick = () => { if(fcIdx < fcDeck.length - 1){ fcIdx++; fcFlipped = false; renderFlashcard(); } };
+  }
+}
+
+/* 教學筆記（13 節固定內容 + 補充 + 題庫生字表） */
+const nfmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function noteBlockHTML(b){
+  if(b.t==='p')return '<div class="nblk"><p>'+nfmt(b.x)+'</p></div>';
+  if(b.t==='ul')return '<div class="nblk">'+(b.h?'<h3>'+esc(b.h)+'</h3>':'')+'<ul class="nul">'+b.x.map(x=>'<li>'+nfmt(x)+'</li>').join('')+'</ul></div>';
+  if(b.t==='tense')return '<div class="nblk tense"><h4>'+b.n+'. '+esc(b.en)+' <span>'+esc(b.zh)+'</span></h4>'+
+    '<p><b>形式</b>　'+esc(b.form)+'</p><p><b>用法</b>　'+esc(b.use)+'</p><p><b>提示詞</b>　'+esc(b.sig)+'</p><p class="ex">'+esc(b.ex)+'</p></div>';
+  if(b.t==='table')return '<div class="nblk tblwrap"><table class="ntable"><thead><tr>'+b.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
+    b.rows.map(r=>'<tr>'+r.map(c=>'<td>'+nfmt(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  if(b.t==='vocab')return '<h3 class="vh">'+esc(b.h)+'</h3>'+b.list.map(v=>
+    '<div class="nblk vrow"><b>'+esc(v[0])+'</b> <i>'+esc(v[1])+'</i>　'+esc(v[2])+'<br><span class="en">'+esc(v[3])+'</span><br><span class="ex">'+esc(v[4])+'</span></div>').join('');
+  return '';
+}
+function renderNotes(query){
+  const q = (query || "").trim().toLowerCase();
+  let h = NOTES.length ? '' : '<div class="note">未有教學筆記。喺「題庫圖書館」加入含筆記嘅題庫包（例如「教學筆記（13 節）」）。</div>';
+  h += NOTES.map(sec => '<details class="nsec"><summary>'+esc(sec.title)+'</summary>'+sec.blocks.map(noteBlockHTML).join('')+'</details>').join('');
+
+  const vocabRows = buildFlashcards();
+  h += `<details class="nsec">
+    <summary>14. 題庫生字（自動收集，共 ${vocabRows.length} 個）</summary>
+    <div class="nblk"><p class="small muted">加題目時喺「生字：」寫嘅詞語會自動出現喺呢度。寫法：word=中文|English。</p></div>
+    <div class="nblk tblwrap"><table class="ntable">
+      <thead><tr><th>詞彙</th><th>程度</th><th>中文</th><th>英文釋義／例</th><th></th></tr></thead>
+      <tbody>${vocabRows.map(r => `<tr>
+        <td><b>${esc(r.word)}</b></td>
+        <td><span class="chip">${esc(r.level)}</span></td>
+        <td>${esc(r.zh)}</td>
+        <td class="small muted">${esc(r.en)}</td>
+        <td><button type="button" class="tts-btn" style="width:28px;height:28px;font-size:13px" data-speak="${esc(r.word)}" aria-label="朗讀生字">🔊</button></td>
+      </tr>`).join("")}</tbody>
+    </table></div>
+  </details>`;
+
+  $("#notesBody").innerHTML = h;
+  $("#notesBody").querySelectorAll("[data-speak]").forEach(btn => {
+    btn.onclick = () => speak(btn.getAttribute("data-speak"));
+  });
+  if(q){
+    document.querySelectorAll('#notesBody details.nsec').forEach(d=>{
+      const titleHit = d.querySelector('summary').textContent.toLowerCase().indexOf(q) >= 0;
+      let any = false;
+      d.querySelectorAll('.nblk, .vh, tbody tr').forEach(el=>{
+        if(el.classList.contains('vh')){ el.hidden = true; return; }
+        const hit = titleHit || el.textContent.toLowerCase().indexOf(q) >= 0;
+        el.hidden = !hit; if(hit) any = true;
+      });
+      d.hidden = !any; d.open = any;
+    });
+    if(![...document.querySelectorAll('#notesBody details.nsec')].some(d=>!d.hidden))
+      $("#notesBody").insertAdjacentHTML('afterbegin','<p class="muted">搵唔到相關筆記。</p>');
+  }
+}
+
+/* 匯入題目解析 */
+function parseImport(raw){
+  const blocks = raw.split(/\r?\n\s*\r?\n/).map(s => s.trim()).filter(Boolean);
+  const parsedQs = [];
+  const parsedOrders = [];
+  const errors = [];
+
+  blocks.forEach((blk, idx) => {
+    const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if(!lines.length) return;
+
+    if(/^排序[｜|]/.test(lines[0])){
+      const topic = lines[0].replace(/^排序[｜|]\s*/, "").trim();
+      let first = "";
+      const items = [];
+      let curItem = null;
+      lines.slice(1).forEach(line => {
+        if(/^首句[：:]/.test(line)){
+          first = line.replace(/^首句[：:]\s*/, "").trim();
+        }else if(/^\d+[\.、）\)]\s*/.test(line)){
+          curItem = { id: "o_" + idx + "_" + items.length, text: line.replace(/^\d+[\.、）\)]\s*/, "").trim(), cue: "", why: "" };
+          items.push(curItem);
+        }else if(/^重點[：:]/.test(line) && curItem){
+          curItem.cue = line.replace(/^重點[：:]\s*/, "").trim();
+        }else if(/^方法[：:]/.test(line) && curItem){
+          curItem.why = line.replace(/^方法[：:]\s*/, "").trim();
+        }
+      });
+      if(first && items.length >= 2){
+        parsedOrders.push({ topic, level: "B1", first, items });
+      }else{
+        errors.push(`第 ${idx + 1} 段排序題格式唔齊。`);
+      }
+      return;
+    }
+
+    let topic = "";
+    let level = "B1";
+    let cat = "vocab";
+    let explain = "";
+    let vocab = "";
+    let explicitAns = "";
+    const optLines = [];
+    const stemLines = [];
+
+    let i = 0;
+    if(lines.length >= 3 && !/^[A-Da-d][\.、\)]\s*/.test(lines[0]) && !/^[✱\*]\s*[A-Da-d][\.、\)]\s*/.test(lines[0]) && !/^(程度|分類)[：:]/.test(lines[0])){
+      if(lines[0].length <= 45 && !/[.?!…]$/.test(lines[0]) && lines.length > 3){
+        topic = lines[0];
+        i = 1;
+      }
+    }
+
+    for(; i < lines.length; i++){
+      const line = lines[i];
+      if(/^程度[：:]/.test(line)){
+        const lv = line.replace(/^程度[：:]\s*/, "").trim().toUpperCase();
+        if(DEFAULT_LEVELS.includes(lv)) level = lv;
+      }else if(/^分類[：:]/.test(line)){
+        const c = line.replace(/^分類[：:]\s*/, "").trim().toLowerCase();
+        if(c.includes("文法") || c.includes("grammar")) cat = "grammar";
+        else cat = "vocab";
+      }else if(/^解釋[：:]/.test(line)){
+        explain = line.replace(/^解釋[：:]\s*/, "").trim();
+      }else if(/^生字[：:]/.test(line)){
+        vocab = line.replace(/^生字[：:]\s*/, "").trim();
+      }else if(/^答案[：:]\s*[A-Da-d]/i.test(line)){
+        explicitAns = line.replace(/^答案[：:]\s*/i, "").trim().charAt(0).toUpperCase();
+      }else if(/^[✱\*]?\s*[A-Da-d][\.、\)]\s*/.test(line)){
+        const marked = /^[✱\*]/.test(line);
+        const clean = line.replace(/^[✱\*]\s*/, "");
+        const letter = clean.charAt(0).toUpperCase();
+        const text = clean.replace(/^[A-Da-d][\.、\)]\s*/, "").trim();
+        optLines.push({ letter, text, marked });
+      }else{
+        stemLines.push(line);
+      }
+    }
+
+    const qText = stemLines.join("\n").trim();
+    if(!qText || optLines.length < 2){
+      errors.push(`第 ${idx + 1} 段唔似完整選擇題。`);
+      return;
+    }
+
+    let answer = explicitAns;
+    if(!answer){
+      const m = optLines.find(o => o.marked);
+      if(m) answer = m.letter;
+    }
+    if(!answer){
+      errors.push(`第 ${idx + 1} 段未標明正確答案。`);
+      return;
+    }
+
+    parsedQs.push({
+      id: "u_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+      topic, level, cat,
+      q: qText,
+      options: optLines.map(o => o.text),
+      answer, explain, vocab
+    });
+  });
+
+  return { parsedQs, parsedOrders, errors };
+}
+
+/* 事件綁定 */
+$("#settingsToggle").onclick = () => {
+  prefs.settingsOpen = !prefs.settingsOpen;
+  saveJSON(KEY_PREF, prefs);
+  updateHome();
+};
+
+document.querySelectorAll('input[name="mainPick"]').forEach(r => {
+  r.onchange = () => { savePrefs(); updateHome(); };
+});
+
+$("#startBtn").onclick = () => launchSelectedMode();
+$("#count").onchange = () => { savePrefs(); updateHome(); };
+$("#catFilter").onchange = () => { savePrefs(); updateHome(); };
+$("#levelFilter").onchange = () => { savePrefs(); updateHome(); };
+$("#voiceAccent").onchange = () => { savePrefs(); };
+$("#voiceRate").onchange = () => { savePrefs(); speak("Hello. This is the reading speed you chose."); };
+document.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = () => { savePrefs(); updateHome(); });
+$("#onlyWrong").onchange = () => { savePrefs(); updateHome(); };
+$("#shuffleOpts").onchange = savePrefs;
+
+$("#toAdd").onclick = () => { showScreen("#s-add"); updateImportPreview(); };
+$("#addBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+
+$("#toFlashcard").onclick = () => { rebuildFcDeck(); showScreen("#s-flashcard"); renderFlashcard(); };
+$("#toStats").onclick = () => { showScreen("#s-stats"); renderStats(); };
+$("#toNotes").onclick = () => { $("#nsearch").value = ""; showScreen("#s-notes"); renderNotes(""); };
+$("#notesBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+$("#nsearch").oninput = e => renderNotes(e.target.value);
+
+/* =====================================================================
+   題庫包管理（殼同內容分開）
+   包格式 JSON：{ format:"seto-pack", id, name, description, version,
+                 questions:[…], orders:[…], notes:[…] }（三樣都可以冇）
+   儲存：包內容 → IndexedDB；包清單同開關 → localStorage（eq_packs_meta_v1）
+   ===================================================================== */
+const KEY_PACKMETA = "eq_packs_meta_v1", DB_NAME = "seto_eq_packs_v1";
+let packMeta = loadJSON(KEY_PACKMETA, []);
+if(!Array.isArray(packMeta)) packMeta = [];
+const packData = new Map();
+let dbp = null, idbOk = true;
+
+function idb(){
+  if(dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    try{
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("packs");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }catch(e){ rej(e); }
+  });
+  dbp.catch(() => { idbOk = false; });
+  return dbp;
+}
+function idbOp(mode, fn){
+  return idb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction("packs", mode);
+    const rq = fn(tx.objectStore("packs"));
+    tx.oncomplete = () => res(rq ? rq.result : undefined);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+async function savePack(p){
+  packData.set(p.id, p);
+  try{ await idbOp("readwrite", st => st.put(p, p.id)); }
+  catch(e){ idbOk = false; saveJSON("eq_pk_" + p.id, p); }
+}
+async function loadPack(id){
+  try{ const v = await idbOp("readonly", st => st.get(id)); if(v) return v; }catch(e){ idbOk = false; }
+  return loadJSON("eq_pk_" + id, null);
+}
+async function dropPack(id){
+  packData.delete(id);
+  try{ await idbOp("readwrite", st => st.delete(id)); }catch(e){}
+  try{ localStorage.removeItem("eq_pk_" + id); }catch(e){}
+}
+
+function hash32(str){
+  let h = 2166136261;
+  for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+function packQid(q){ return "p_" + hash32(q.q + "|" + q.options.join("|")); }
+
+function cleanPack(raw, d){
+  d = d || {};
+  if(Array.isArray(raw)) raw = { questions: raw };
+  if(!raw || typeof raw !== "object") throw new Error("格式唔啱");
+  if(raw.format === "seto-backup") throw new Error("呢個係備份檔，請用「還原備份檔」");
+  const qs = (raw.questions || []).filter(q => {
+    if(!q || typeof q.q !== "string" || !Array.isArray(q.options) || q.options.length < 2) return false;
+    const ai = String(q.answer || "").toUpperCase().charCodeAt(0) - 65;
+    return ai >= 0 && ai < q.options.length;
+  }).map(q => ({ ...q, answer: String(q.answer).toUpperCase() }));
+  const os = (raw.orders || []).filter(o => o && typeof o.first === "string" && Array.isArray(o.items) && o.items.length >= 1);
+  const ns = (raw.notes || []).filter(n => n && n.title && Array.isArray(n.blocks));
+  if(!qs.length && !os.length && !ns.length) throw new Error("搵唔到有效嘅題目、排序題或筆記");
+  return {
+    format: "seto-pack",
+    id: String(raw.id || d.id || ("p-" + Date.now().toString(36))).replace(/[^\w.-]/g, "_"),
+    name: String(raw.name || d.name || "未命名題庫包"),
+    description: String(raw.description || ""),
+    version: Number(raw.version) || 1,
+    questions: qs, orders: os, notes: ns
+  };
+}
+function parsePackText(txt, d){
+  const t = String(txt || "").trim();
+  if(t[0] === "{" || t[0] === "[") return cleanPack(JSON.parse(t), d);
+  const { parsedQs, parsedOrders } = parseImport(t);
+  parsedQs.forEach(q => { delete q.id; });
+  return cleanPack({ questions: parsedQs, orders: parsedOrders }, d);
+}
+async function fetchText(url){
+  const r = await fetch(url, { cache: "no-cache" });
+  if(!r.ok) throw new Error("下載失敗（" + r.status + "）");
+  return r.text();
+}
+async function fetchPack(url, d){ return parsePackText(await fetchText(url), d); }
+
+async function installPack(pack, source){
+  const ex = packMeta.find(m => m.id === pack.id);
+  const meta = {
+    id: pack.id, name: pack.name, description: pack.description, version: pack.version,
+    enabled: ex ? ex.enabled : true, source, added: ex ? ex.added : Date.now(),
+    nq: pack.questions.length, no: pack.orders.length, nn: pack.notes.length
+  };
+  if(ex) packMeta[packMeta.indexOf(ex)] = meta; else packMeta.push(meta);
+  await savePack(pack);
+  saveJSON(KEY_PACKMETA, packMeta);
+  rebuildData();
+  return { meta, updated: Boolean(ex) };
+}
+
+function rebuildData(){
+  const qs = [], os = [], ns = [], seen = new Set();
+  packMeta.forEach(m => {
+    if(!m.enabled) return;
+    const p = packData.get(m.id);
+    if(!p) return;
+    (p.questions || []).forEach(q => {
+      const id = q.id || packQid(q);
+      if(seen.has(id)) return;
+      seen.add(id);
+      qs.push({ ...q, id, _pack: m.name });
+    });
+    (p.orders || []).forEach(o => os.push({ ...o, _pack: m.name }));
+    (p.notes || []).forEach(n => ns.push(n));
+  });
+  BUILTIN = qs; BUILTIN_ORDERS = os; NOTES = ns;
+}
+
+async function initPacks(){
+  await Promise.all(packMeta.map(async m => {
+    const p = await loadPack(m.id);
+    if(p) packData.set(m.id, p);
+  }));
+  rebuildData();
+  updateHome();
+  // 資料被清走但有網址嘅包：自動重新下載
+  const missing = packMeta.filter(m => !packData.has(m.id) && m.source && m.source.url);
+  for(const m of missing){
+    try{ const p = await fetchPack(m.source.url, { id: m.id, name: m.name }); p.id = m.id; await savePack(p); }catch(e){}
+  }
+  if(missing.length){ rebuildData(); updateHome(); }
+}
+
+/* ---------- 圖書館畫面 ---------- */
+function srcLabel(m){
+  const t = m.source && m.source.type;
+  return t === "url" ? "網址" : t === "file" ? "檔案" : t === "paste" ? "貼上" : t === "legacy" ? "舊版自加" : "本機";
+}
+function packQids(id){
+  const p = packData.get(id);
+  return p ? (p.questions || []).map(q => q.id || packQid(q)) : [];
+}
+function renderLibrary(){
+  $("#libWarn").hidden = idbOk;
+  const rows = packMeta.map(m => {
+    const have = packData.has(m.id);
+    const isUrl = m.source && m.source.url;
+    return `<div class="packrow${m.enabled ? "" : " off"}">
+      <div class="ptop"><input type="checkbox" data-pen="${esc(m.id)}" ${m.enabled ? "checked" : ""} aria-label="啟用"><b>${esc(m.name)}</b></div>
+      <div class="small muted">${m.description ? esc(m.description) + "・" : ""}${m.nq ? m.nq + " 題" : ""}${m.no ? "・" + m.no + " 組排序" : ""}${m.nn ? "・" + m.nn + " 節筆記" : ""}・來源：${srcLabel(m)}・v${m.version || 1}${have ? "" : "・⚠ 資料未載入"}</div>
+      <div class="row">
+        ${isUrl ? `<button type="button" class="btn ghost sm" data-pup="${esc(m.id)}">${have ? "更新" : "重新下載"}</button>` : ""}
+        ${have ? `<button type="button" class="btn ghost sm" data-pexp="${esc(m.id)}">匯出</button>` : ""}
+        <button type="button" class="btn ghost danger sm" data-pdel="${esc(m.id)}">刪除</button>
+      </div>
+    </div>`;
+  }).join("");
+  const legacy = (userQs.length || userOrders.length) ? `<div class="packrow">
+      <div class="ptop"><b>自加題目（舊版）</b></div>
+      <div class="small muted">${userQs.length} 題・${userOrders.length} 組排序・喺舊版「加題目」加入，只存喺呢部機</div>
+      <div class="row">
+        <button type="button" class="btn ghost sm" id="legacyToPack">轉成題庫包</button>
+        <button type="button" class="btn ghost danger sm" id="legacyDel">刪除</button>
+      </div></div>` : "";
+  $("#packList").innerHTML = (rows + legacy) || `<p class="muted">未有題庫包。喺下面由 GitHub 加入，或者貼上／揀檔案。</p>`;
+}
+
+$("#packList").addEventListener("change", e => {
+  const id = e.target.getAttribute && e.target.getAttribute("data-pen");
+  if(!id) return;
+  const m = packMeta.find(x => x.id === id);
+  if(!m) return;
+  m.enabled = e.target.checked;
+  saveJSON(KEY_PACKMETA, packMeta);
+  rebuildData(); updateHome(); renderLibrary();
+});
+$("#packList").addEventListener("click", async e => {
+  const t = e.target.closest("button");
+  if(!t) return;
+  const pdel = t.getAttribute("data-pdel"), pup = t.getAttribute("data-pup"), pexp = t.getAttribute("data-pexp");
+  if(pdel){
+    const m = packMeta.find(x => x.id === pdel);
+    if(!m || !confirm(`刪除「${m.name}」？\n呢個包嘅題目同佢哋嘅錯題記錄會一併清走（生字卡「已熟悉」記錄保留）。`)) return;
+    packQids(pdel).forEach(id => { wrongIds.delete(id); delete errCounts[id]; });
+    saveJSON(KEY_WRONG, Array.from(wrongIds)); saveJSON(KEY_ERR_CNT, errCounts);
+    packMeta = packMeta.filter(x => x.id !== pdel);
+    saveJSON(KEY_PACKMETA, packMeta);
+    await dropPack(pdel);
+    rebuildData(); updateHome(); renderLibrary();
+    toast("已刪除");
+  }else if(pup){
+    const m = packMeta.find(x => x.id === pup);
+    try{
+      const p = await fetchPack(m.source.url, { id: m.id, name: m.name });
+      p.id = m.id;
+      await installPack(p, m.source);
+      updateHome(); renderLibrary(); toast("已更新「" + p.name + "」");
+    }catch(err){ toast("更新失敗：" + err.message); }
+  }else if(pexp){
+    const p = packData.get(pexp);
+    if(p) downloadFile(pexp + ".json", JSON.stringify(p, null, 1), "application/json");
+  }else if(t.id === "legacyToPack"){
+    const qs = userQs.map((q, i) => ({ ...q, id: q.id || ("u_" + i) }));
+    const p = cleanPack({ id: "legacy-user-" + Date.now().toString(36), name: "自加題目（由舊版轉入）", questions: qs, orders: userOrders });
+    await installPack(p, { type: "legacy" });
+    userQs = []; userOrders = [];
+    saveJSON(KEY_USER, []); saveJSON(KEY_ORDER, []);
+    updateHome(); renderLibrary(); toast("已轉成題庫包");
+  }else if(t.id === "legacyDel"){
+    if(!confirm("刪除舊版自加題目？")) return;
+    userQs = []; userOrders = [];
+    saveJSON(KEY_USER, []); saveJSON(KEY_ORDER, []);
+    updateHome(); renderLibrary(); toast("已刪除");
+  }
+});
+
+function downloadFile(name, text, type){
+  const blob = new Blob([text], { type: (type || "text/plain") + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ---------- 清單（index.json） ---------- */
+let idxItems = [];
+async function loadIndex(url){
+  $("#idxMsg").className = "msg"; $("#idxMsg").textContent = "載入中…";
+  try{
+    const j = JSON.parse(await fetchText(url));
+    if(!j || !Array.isArray(j.packs)) throw new Error("唔係清單格式");
+    idxItems = j.packs.filter(p => p && p.file).map(p => ({ ...p, url: new URL(p.file, url).href }));
+    $("#idxMsg").textContent = idxItems.length ? "" : "清單係空嘅。";
+    renderIndex();
+  }catch(err){
+    idxItems = []; renderIndex();
+    $("#idxMsg").className = "msg err";
+    $("#idxMsg").textContent = "載入失敗：" + err.message + (location.protocol === "file:" ? "（用 file:// 打開嘅話讀唔到網址，請用 GitHub Pages 網址）" : "");
+  }
+}
+function renderIndex(){
+  $("#idxList").innerHTML = idxItems.map((p, i) => {
+    const m = packMeta.find(x => x.id === p.id);
+    const newer = m && (Number(p.version) || 1) > (Number(m.version) || 1);
+    const label = !m ? "加入" : newer ? "有新版・更新" : "已加入";
+    return `<div class="packrow"><div class="ptop"><b>${esc(p.name || p.id)}</b></div>
+      <div class="small muted">${esc(p.description || "")}${p.count ? "・" + esc(p.count) : ""}・v${esc(p.version || 1)}</div>
+      <div class="row"><button type="button" class="btn ${m && !newer ? "ghost" : ""} sm" data-iadd="${i}" ${m && !newer ? "disabled" : ""}>${label}</button></div></div>`;
+  }).join("");
+}
+$("#idxList").addEventListener("click", async e => {
+  const t = e.target.closest("button[data-iadd]");
+  if(!t) return;
+  const p = idxItems[Number(t.getAttribute("data-iadd"))];
+  t.disabled = true; t.textContent = "下載中…";
+  try{
+    const pack = await fetchPack(p.url, { id: p.id, name: p.name });
+    if(p.id) pack.id = String(p.id).replace(/[^\w.-]/g, "_");
+    if(p.name && !pack.name) pack.name = p.name;
+    pack.version = Number(p.version) || pack.version;
+    await installPack(pack, { type: "url", url: p.url });
+    updateHome(); renderLibrary(); renderIndex(); toast("已加入「" + pack.name + "」");
+  }catch(err){ toast("失敗：" + err.message); renderIndex(); }
+});
+$("#idxLoad").onclick = () => loadIndex(new URL("packs/index.json", location.href).href);
+$("#packUrlBtn").onclick = async () => {
+  const url = $("#packUrl").value.trim();
+  if(!/^https?:\/\//i.test(url)){ toast("請輸入 http(s) 網址"); return; }
+  try{
+    const txt = await fetchText(url);
+    let j = null; try{ j = JSON.parse(txt); }catch(_){}
+    if(j && Array.isArray(j.packs)){
+      idxItems = j.packs.filter(p => p && p.file).map(p => ({ ...p, url: new URL(p.file, url).href }));
+      renderIndex(); $("#idxMsg").textContent = ""; toast("已載入清單，喺上面揀要加入嘅包");
+      return;
+    }
+    const pack = parsePackText(txt, { id: "u-" + hash32(url), name: url.split("/").pop() || "網址題庫包" });
+    await installPack(pack, { type: "url", url });
+    $("#packUrl").value = "";
+    updateHome(); renderLibrary(); toast("已加入「" + pack.name + "」");
+  }catch(err){ toast("失敗：" + err.message); }
+};
+
+/* ---------- 貼上／檔案 ---------- */
+function updateImportPreview(){
+  const raw = $("#importText").value;
+  if(!raw.trim()){
+    $("#importMsg").className = "msg"; $("#importMsg").innerHTML = ""; $("#importBtn").disabled = true; return;
+  }
+  const { parsedQs, parsedOrders, errors } = parseImport(raw);
+  $("#importBtn").disabled = parsedQs.length + parsedOrders.length === 0;
+  if(errors.length){
+    $("#importMsg").className = "msg err";
+    $("#importMsg").innerHTML = `識別到 ${parsedQs.length} 條選擇題、${parsedOrders.length} 條排序題；提示：<ul>${errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>`;
+  }else{
+    $("#importMsg").className = "msg";
+    $("#importMsg").textContent = `準備加入 ${parsedQs.length} 條選擇題、${parsedOrders.length} 條排序題。`;
+  }
+}
+$("#importText").oninput = updateImportPreview;
+$("#importBtn").onclick = async () => {
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  const name = $("#packName").value.trim() || `貼上 ${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  try{
+    const pack = parsePackText($("#importText").value, { id: "paste-" + Date.now().toString(36), name });
+    pack.name = name;
+    await installPack(pack, { type: "paste" });
+    $("#importText").value = ""; $("#packName").value = "";
+    updateImportPreview(); updateHome(); renderLibrary();
+    toast(`已加入「${name}」：${pack.questions.length} 題・${pack.orders.length} 組排序`);
+  }catch(err){ toast("失敗：" + err.message); }
+};
+$("#packFile").onchange = async e => {
+  const files = [...e.target.files];
+  for(const f of files){
+    try{
+      const txt = await f.text();
+      const base = f.name.replace(/\.[^.]+$/, "");
+      const pack = parsePackText(txt, { id: "file-" + hash32(f.name), name: base });
+      await installPack(pack, { type: "file", name: f.name });
+      toast(`已加入「${pack.name}」`);
+    }catch(err){ toast(`${f.name}：${err.message}`); }
+  }
+  e.target.value = "";
+  updateHome(); renderLibrary();
+};
+
+/* ---------- 備份／還原 ---------- */
+$("#backupBtn").onclick = () => {
+  const ls = {};
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf("eq_") === 0) ls[k] = localStorage.getItem(k);
+    }
+  }catch(e){}
+  const packs = packMeta.filter(m => !(m.source && m.source.url) && packData.has(m.id)).map(m => packData.get(m.id));
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  downloadFile(`seto-backup-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`,
+    JSON.stringify({ format: "seto-backup", v: 1, saved: d.toISOString(), ls, packs }), "application/json");
+  toast("已備份（" + Object.keys(ls).length + " 項設定／進度，" + packs.length + " 個本機題庫包）");
+};
+$("#restoreFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if(!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    if(!j || j.format !== "seto-backup") throw new Error("唔係備份檔");
+    if(!confirm("還原會覆蓋而家嘅進度同設定，確定？")) return;
+    for(const p of (j.packs || [])) await savePack(p);
+    try{ Object.keys(j.ls || {}).forEach(k => { if(k.indexOf("eq_") === 0) localStorage.setItem(k, j.ls[k]); }); }catch(_){}
+    toast("已還原，重新載入…");
+    setTimeout(() => location.reload(), 600);
+  }catch(err){ toast("還原失敗：" + err.message); }
+};
+
+$("#toAdd").onclick = () => { showScreen("#s-add"); renderLibrary(); renderIndex(); updateImportPreview(); };
+$("#toLibEmpty").onclick = () => $("#toAdd").onclick();
+$("#addBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+
+$("#clearWrong").onclick = () => {
+  if(!confirm("清空錯題本、錯誤次數同整體統計？")) return;
+  wrongIds.clear();
+  errCounts = {};
+  statSum = { totalAnswered: 0, totalCorrect: 0 };
+  saveJSON(KEY_WRONG, []);
+  saveJSON(KEY_ERR_CNT, {});
+  saveJSON(KEY_STAT_SUM, statSum);
+  updateHome();
+  toast("已清空錯題本與錯誤次數");
+};
+$("#clearHiddenFc").onclick = () => {
+  hiddenFcSet.clear();
+  saveJSON(KEY_FC_HIDE, []);
+  toast("已重設已隱藏生字卡");
+};
+
+updateHome();
+initPacks();
+})();
+</script>
+</body>
+</html>
