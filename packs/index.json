@@ -23,6 +23,14 @@
    "file": "notes-core.json",
    "version": 1,
    "count": "15 節"
+  },
+  {
+   "id": "driving-vocab-sample",
+   "name": "考車生字（範例）",
+   "description": "英國考車詞彙，只含生字",
+   "file": "driving-vocab-sample.json",
+   "version": 1,
+   "count": "39 個生字"
   }
  ]
 }

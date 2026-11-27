@@ -350,9 +350,10 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
     <button type="button" class="tool" id="toFlashcard"><b>Flashcard 生字卡</b><span>隨機／按字母／按程度翻轉背生字，支援「唔再顯示」儲存</span></button>
     <button type="button" class="tool" id="toStats"><b>錯題統計與圓形圖</b><span>查看錯誤次數、整體正確率同文法／詞彙／程度分佈圓形圖</span></button>
     <button type="button" class="tool" id="toNotes"><b>教學筆記</b><span>文法重點、搭配與題庫生字表（支援搜尋）</span></button>
+    <span id="modTiles" style="display:contents"></span>
   </div>
 
-  <div class="row"><button type="button" class="btn ghost" id="toAdd">題庫圖書館／備份</button></div>
+  <div class="row"><button type="button" class="btn ghost" id="toAdd">題庫圖書館／備份</button><button type="button" class="btn ghost" id="toMods">模組登記表</button></div>
   <p class="small muted">鍵盤：1／2／3 或 A／B／C 揀答案，Enter 或 → 下一題，← 上一題（模擬考試禁用 ← 返回）。</p>
 </section>
 
@@ -442,6 +443,31 @@ C. just
 </section>
 
 <!-- 排序 -->
+<!-- 模組登記表 -->
+<section class="screen" id="s-mods">
+  <button type="button" class="linkbtn" id="modsBack">← 返回</button>
+  <h1>模組登記表</h1>
+  <p class="sub">功能係獨立嘅模組，放喺 repo 嘅 <code>modules/</code>。加入後會出現喺主頁「其他功能」，唔要就移除。</p>
+  <h2>已加入</h2>
+  <div id="modList"></div>
+  <h2>可加入</h2>
+  <div class="msg" id="modMsg"></div>
+  <div id="modAvail"></div>
+  <details>
+    <summary>用網址加入模組（進階）</summary>
+    <label class="field">模組 .js 網址
+      <input id="modUrl" type="url" inputmode="url" placeholder="https://…/modules/xxx.js">
+    </label>
+    <div class="row"><button type="button" class="btn ghost" id="modUrlBtn">加入</button></div>
+  </details>
+</section>
+
+<!-- 模組畫面 -->
+<section class="screen" id="s-mod">
+  <button type="button" class="linkbtn" id="modBack">← 返回</button>
+  <div id="modBody"></div>
+</section>
+
 <section class="screen" id="s-order"><div id="orderBody"></div></section>
 
 <!-- 聽力 -->
@@ -476,7 +502,7 @@ const KEY_USER='eq_user_questions_v1',
 
 const DEFAULT_LEVELS=['A1','A2','B1','B2','C1'];
 
-let BUILTIN = [], BUILTIN_ORDERS = [], NOTES = [];   // 由已啟用嘅題庫包組成（見「題庫包管理」）
+let BUILTIN = [], BUILTIN_ORDERS = [], NOTES = [], VOCAB_EXTRA = [];   // 由已啟用嘅題庫包組成（見「題庫包管理」）
 
 
 
@@ -783,7 +809,8 @@ function updateHome(){
   const all = getAllQuestions();
   const matched = filterQuestions(all);
   $("#homeStats").textContent = `題庫共 ${all.length} 題（題庫包 ${BUILTIN.length}・自加 ${userQs.length}）｜目前篩選符合 ${matched.length} 題`;
-  $("#emptyNote").hidden = (all.length + BUILTIN_ORDERS.length) > 0;
+  $("#emptyNote").hidden = (all.length + BUILTIN_ORDERS.length + VOCAB_EXTRA.length) > 0;
+  renderModTiles();
   const idSet = new Set(all.map(q => q.id));
   const wrongN = [...wrongIds].filter(id => idSet.has(id)).length;
   $("#wrongN").textContent = wrongN;
@@ -1795,29 +1822,29 @@ function renderListen(){
 /* Flashcard 生字卡 */
 function buildFlashcards(){
   const map = new Map();
+  const add = (word, zh, en, level, pack) => {
+    if(!word) return;
+    const key = word.toLowerCase();
+    let c = map.get(key);
+    if(!c){
+      c = { key, word, zh, en, level: level || "B1", firstChar: word.trim().charAt(0).toUpperCase(), packs: new Set() };
+      map.set(key, c);
+    }
+    c.packs.add(pack || "自加題目");
+    if(!c.zh && zh) c.zh = zh;
+    if(!c.en && en) c.en = en;
+  };
   getAllQuestions().forEach(q => {
     parseVocab(q.vocab).forEach(v => {
-      if(!v.word) return;
       const parts = v.rest.split("|");
-      const zh = (parts[0] || "").trim();
-      const en = (parts[1] || "").trim();
-      const key = v.word.toLowerCase();
-      if(!map.has(key)){
-        map.set(key, {
-          key,
-          word: v.word,
-          zh,
-          en,
-          level: q.level || "B1",
-          firstChar: v.word.trim().charAt(0).toUpperCase()
-        });
-      }
+      add(v.word, (parts[0] || "").trim(), (parts[1] || "").trim(), q.level, q._pack);
     });
   });
+  VOCAB_EXTRA.forEach(v => add(v.word, v.zh, v.en, v.level, v._pack));
   return Array.from(map.values());
 }
 
-let fcOrderMode = "random", fcLetter = "ALL", fcLevel = "ALL", fcShowHidden = false, fcDeck = [], fcIdx = 0, fcFlipped = false;
+let fcPack = "ALL", fcOrderMode = "random", fcLetter = "ALL", fcLevel = "ALL", fcShowHidden = false, fcDeck = [], fcIdx = 0, fcFlipped = false;
 
 function rebuildFcDeck(){
   const all = buildFlashcards();
@@ -1825,6 +1852,7 @@ function rebuildFcDeck(){
     if(!fcShowHidden && hiddenFcSet.has(c.key)) return false;
     if(fcLetter !== "ALL" && c.firstChar !== fcLetter) return false;
     if(fcLevel !== "ALL" && c.level !== fcLevel) return false;
+    if(fcPack !== "ALL" && !c.packs.has(fcPack)) return false;
     return true;
   });
   fcDeck = fcOrderMode === "random"
@@ -1838,6 +1866,10 @@ function renderFlashcard(){
   const lettersOpt = `<option value="ALL">全部字母 (A-Z)</option>` + "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(ch =>
     `<option value="${ch}" ${fcLetter === ch ? "selected" : ""}>${ch} 字頭</option>`
   ).join("");
+  const packNames = [...new Set(buildFlashcards().flatMap(c => [...c.packs]))].sort();
+  if(fcPack !== "ALL" && !packNames.includes(fcPack)) fcPack = "ALL";
+  const packOpt = `<option value="ALL">全部來源</option>` + packNames.map(n =>
+    `<option value="${esc(n)}" ${fcPack === n ? "selected" : ""}>${esc(n)}</option>`).join("");
   const levelsOpt = `<option value="ALL">全部程度</option>` + DEFAULT_LEVELS.map(lv =>
     `<option value="${lv}" ${fcLevel === lv ? "selected" : ""}>${lv}</option>`
   ).join("");
@@ -1875,6 +1907,7 @@ function renderFlashcard(){
     </div>
     <h1>Flashcard 生字卡</h1>
     <div class="fc-filters">
+      <select id="fcPackSel" aria-label="生字來源">${packOpt}</select>
       <select id="fcOrderSel" aria-label="抽卡次序">
         <option value="random" ${fcOrderMode === "random" ? "selected" : ""}>隨機抽卡（唔卡 A 字頭）</option>
         <option value="az" ${fcOrderMode === "az" ? "selected" : ""}>A → Z 字母順序</option>
@@ -1890,6 +1923,7 @@ function renderFlashcard(){
   `;
 
   $("#fcBack").onclick = () => { showScreen("#s-home"); updateHome(); };
+  $("#fcPackSel").onchange = e => { fcPack = e.target.value; rebuildFcDeck(); renderFlashcard(); };
   $("#fcOrderSel").onchange = e => { fcOrderMode = e.target.value; rebuildFcDeck(); renderFlashcard(); };
   $("#fcLetterSel").onchange = e => { fcLetter = e.target.value; rebuildFcDeck(); renderFlashcard(); };
   $("#fcLevelSel").onchange = e => { fcLevel = e.target.value; rebuildFcDeck(); renderFlashcard(); };
@@ -2163,6 +2197,40 @@ function hash32(str){
 }
 function packQid(q){ return "p_" + hash32(q.q + "|" + q.options.join("|")); }
 
+/* 生字：可以係 "word=中文|English" 字串，或者 {word,zh,en,level} */
+function normVocab(v){
+  if(!Array.isArray(v)) return [];
+  const out = [];
+  v.forEach(it => {
+    if(typeof it === "string"){
+      parseVocab(it).forEach(x => {
+        if(!x.word) return;
+        const parts = x.rest.split("|");
+        out.push({ word: x.word, zh: (parts[0] || "").trim(), en: (parts[1] || "").trim(), level: "B1" });
+      });
+    }else if(it && typeof it.word === "string" && it.word.trim()){
+      out.push({ word: it.word.trim(), zh: String(it.zh || ""), en: String(it.en || ""), level: DEFAULT_LEVELS.includes(it.level) ? it.level : "B1" });
+    }
+  });
+  return out;
+}
+/* 貼上文字入面嘅「生字｜名稱」段落（每行一個：word=中文|English，可用 程度：A2）*/
+function splitVocabBlocks(raw){
+  const blocks = String(raw || "").split(/\r?\n\s*\r?\n/);
+  const vocab = [], rest = [];
+  blocks.forEach(b => {
+    const lines = b.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if(lines.length && /^生字[｜|]/.test(lines[0])){
+      let level = "B1";
+      lines.slice(1).forEach(l => {
+        const m = l.match(/^程度[：:]\s*(A1|A2|B1|B2|C1)/i);
+        if(m){ level = m[1].toUpperCase(); return; }
+        normVocab([l.replace(/^[-•·]\s*/, "")]).forEach(x => vocab.push({ ...x, level }));
+      });
+    }else if(b.trim()){ rest.push(b); }
+  });
+  return { vocab, restText: rest.join("\n\n") };
+}
 function cleanPack(raw, d){
   d = d || {};
   if(Array.isArray(raw)) raw = { questions: raw };
@@ -2175,22 +2243,24 @@ function cleanPack(raw, d){
   }).map(q => ({ ...q, answer: String(q.answer).toUpperCase() }));
   const os = (raw.orders || []).filter(o => o && typeof o.first === "string" && Array.isArray(o.items) && o.items.length >= 1);
   const ns = (raw.notes || []).filter(n => n && n.title && Array.isArray(n.blocks));
-  if(!qs.length && !os.length && !ns.length) throw new Error("搵唔到有效嘅題目、排序題或筆記");
+  const vs = normVocab(raw.vocab);
+  if(!qs.length && !os.length && !ns.length && !vs.length) throw new Error("搵唔到有效嘅題目、排序題、筆記或生字");
   return {
     format: "seto-pack",
     id: String(raw.id || d.id || ("p-" + Date.now().toString(36))).replace(/[^\w.-]/g, "_"),
     name: String(raw.name || d.name || "未命名題庫包"),
     description: String(raw.description || ""),
     version: Number(raw.version) || 1,
-    questions: qs, orders: os, notes: ns
+    questions: qs, orders: os, notes: ns, vocab: vs
   };
 }
 function parsePackText(txt, d){
   const t = String(txt || "").trim();
   if(t[0] === "{" || t[0] === "[") return cleanPack(JSON.parse(t), d);
-  const { parsedQs, parsedOrders } = parseImport(t);
+  const { vocab, restText } = splitVocabBlocks(t);
+  const { parsedQs, parsedOrders } = parseImport(restText);
   parsedQs.forEach(q => { delete q.id; });
-  return cleanPack({ questions: parsedQs, orders: parsedOrders }, d);
+  return cleanPack({ questions: parsedQs, orders: parsedOrders, vocab }, d);
 }
 async function fetchText(url){
   const r = await fetch(url, { cache: "no-cache" });
@@ -2204,7 +2274,7 @@ async function installPack(pack, source){
   const meta = {
     id: pack.id, name: pack.name, description: pack.description, version: pack.version,
     enabled: ex ? ex.enabled : true, source, added: ex ? ex.added : Date.now(),
-    nq: pack.questions.length, no: pack.orders.length, nn: pack.notes.length
+    nq: pack.questions.length, no: pack.orders.length, nn: pack.notes.length, nv: (pack.vocab || []).length
   };
   if(ex) packMeta[packMeta.indexOf(ex)] = meta; else packMeta.push(meta);
   await savePack(pack);
@@ -2214,7 +2284,7 @@ async function installPack(pack, source){
 }
 
 function rebuildData(){
-  const qs = [], os = [], ns = [], seen = new Set();
+  const qs = [], os = [], ns = [], vs = [], seen = new Set();
   packMeta.forEach(m => {
     if(!m.enabled) return;
     const p = packData.get(m.id);
@@ -2227,8 +2297,9 @@ function rebuildData(){
     });
     (p.orders || []).forEach(o => os.push({ ...o, _pack: m.name }));
     (p.notes || []).forEach(n => ns.push(n));
+    (p.vocab || []).forEach(v => vs.push({ ...v, _pack: m.name }));
   });
-  BUILTIN = qs; BUILTIN_ORDERS = os; NOTES = ns;
+  BUILTIN = qs; BUILTIN_ORDERS = os; NOTES = ns; VOCAB_EXTRA = vs;
 }
 
 async function initPacks(){
@@ -2262,7 +2333,7 @@ function renderLibrary(){
     const isUrl = m.source && m.source.url;
     return `<div class="packrow${m.enabled ? "" : " off"}">
       <div class="ptop"><input type="checkbox" data-pen="${esc(m.id)}" ${m.enabled ? "checked" : ""} aria-label="啟用"><b>${esc(m.name)}</b></div>
-      <div class="small muted">${m.description ? esc(m.description) + "・" : ""}${m.nq ? m.nq + " 題" : ""}${m.no ? "・" + m.no + " 組排序" : ""}${m.nn ? "・" + m.nn + " 節筆記" : ""}・來源：${srcLabel(m)}・v${m.version || 1}${have ? "" : "・⚠ 資料未載入"}</div>
+      <div class="small muted">${[m.description ? esc(m.description) : "", m.nq ? m.nq + " 題" : "", m.no ? m.no + " 組排序" : "", m.nn ? m.nn + " 節筆記" : "", m.nv ? m.nv + " 個生字" : "", "來源：" + srcLabel(m), "v" + (m.version || 1) + (have ? "" : "・⚠ 資料未載入")].filter(Boolean).join("・")}</div>
       <div class="row">
         ${isUrl ? `<button type="button" class="btn ghost sm" data-pup="${esc(m.id)}">${have ? "更新" : "重新下載"}</button>` : ""}
         ${have ? `<button type="button" class="btn ghost sm" data-pexp="${esc(m.id)}">匯出</button>` : ""}
@@ -2403,14 +2474,16 @@ function updateImportPreview(){
   if(!raw.trim()){
     $("#importMsg").className = "msg"; $("#importMsg").innerHTML = ""; $("#importBtn").disabled = true; return;
   }
-  const { parsedQs, parsedOrders, errors } = parseImport(raw);
-  $("#importBtn").disabled = parsedQs.length + parsedOrders.length === 0;
+  const sv = splitVocabBlocks(raw);
+  const { parsedQs, parsedOrders, errors } = parseImport(sv.restText);
+  const nv = sv.vocab.length;
+  $("#importBtn").disabled = parsedQs.length + parsedOrders.length + nv === 0;
   if(errors.length){
     $("#importMsg").className = "msg err";
-    $("#importMsg").innerHTML = `識別到 ${parsedQs.length} 條選擇題、${parsedOrders.length} 條排序題；提示：<ul>${errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>`;
+    $("#importMsg").innerHTML = `識別到 ${parsedQs.length} 條選擇題、${parsedOrders.length} 條排序題、${nv} 個生字；提示：<ul>${errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>`;
   }else{
     $("#importMsg").className = "msg";
-    $("#importMsg").textContent = `準備加入 ${parsedQs.length} 條選擇題、${parsedOrders.length} 條排序題。`;
+    $("#importMsg").textContent = `準備加入 ${parsedQs.length} 條選擇題、${parsedOrders.length} 條排序題、${nv} 個生字。`;
   }
 }
 $("#importText").oninput = updateImportPreview;
@@ -2423,7 +2496,7 @@ $("#importBtn").onclick = async () => {
     await installPack(pack, { type: "paste" });
     $("#importText").value = ""; $("#packName").value = "";
     updateImportPreview(); updateHome(); renderLibrary();
-    toast(`已加入「${name}」：${pack.questions.length} 題・${pack.orders.length} 組排序`);
+    toast(`已加入「${name}」：${pack.questions.length} 題・${pack.orders.length} 組排序・${(pack.vocab || []).length} 個生字`);
   }catch(err){ toast("失敗：" + err.message); }
 };
 $("#packFile").onchange = async e => {
@@ -2490,6 +2563,165 @@ $("#clearHiddenFc").onclick = () => {
   saveJSON(KEY_FC_HIDE, []);
   toast("已重設已隱藏生字卡");
 };
+
+/* =====================================================================
+   模組登記表：功能以獨立 .js 模組加入／移除（放喺 repo 嘅 modules/）
+   模組檔格式（ES module）：
+     export const meta = { id, name, icon, description, version };
+     export function mount(ctx){ … }   // 可以回傳一個清理函數
+   ctx = { root, esc, toast, speak, $, store:{get,set,del}, back(), meta }
+   模組只會喺你撳 tile 嗰陣先載入（lazy），資料存喺 eq_mod_<id>_* 。
+   ⚠ 模組碼擁有成個頁面嘅權限，只加入你自己 repo 嘅模組。
+   ===================================================================== */
+const KEY_MODS = "eq_mods_meta_v1";
+let modMeta = loadJSON(KEY_MODS, []);
+if(!Array.isArray(modMeta)) modMeta = [];
+const modCache = new Map();
+let modCleanup = null, modIdx = [];
+
+function modUrl(m){ return m.url + (m.url.indexOf("?") >= 0 ? "&" : "?") + "v=" + encodeURIComponent(m.version || 1); }
+function modStore(id){
+  const p = "eq_mod_" + id + "_";
+  return {
+    get: (k, fb) => loadJSON(p + k, fb),
+    set: (k, v) => saveJSON(p + k, v),
+    del: k => { try{ localStorage.removeItem(p + k); }catch(e){} }
+  };
+}
+function modDropData(id){
+  try{
+    const p = "eq_mod_" + id + "_", del = [];
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf(p) === 0) del.push(k); }
+    del.forEach(k => localStorage.removeItem(k));
+  }catch(e){}
+}
+async function loadModule(m){
+  const key = m.id + "@" + (m.version || 1);
+  let mod = modCache.get(key);
+  if(!mod){
+    mod = await import(modUrl(m));
+    if(typeof mod.mount !== "function") throw new Error("模組冇 mount()");
+    modCache.set(key, mod);
+  }
+  return mod;
+}
+function renderModTiles(){
+  const box = $("#modTiles");
+  if(!box) return;
+  box.innerHTML = modMeta.filter(m => m.enabled).map(m =>
+    `<button type="button" class="tool" data-mod="${esc(m.id)}"><b>${esc(m.icon || "🧩")} ${esc(m.name)}</b><span>${esc(m.description || "")}</span></button>`
+  ).join("");
+}
+async function openModule(id){
+  const m = modMeta.find(x => x.id === id);
+  if(!m) return;
+  showScreen("#s-mod");
+  const root = $("#modBody");
+  root.innerHTML = '<p class="muted">載入中…</p>';
+  try{
+    const mod = await loadModule(m);
+    root.innerHTML = "";
+    const back = () => { leaveModule(); showScreen("#s-home"); updateHome(); };
+    const r = await mod.mount({ root, esc, toast, speak, $, store: modStore(m.id), back, meta: m });
+    modCleanup = typeof r === "function" ? r : null;
+  }catch(err){
+    root.innerHTML = `<div class="msg err">模組載入失敗：${esc(err.message || err)}${location.protocol === "file:" ? "（用 file:// 打開嘅話載入唔到模組，請用 GitHub Pages 網址）" : ""}</div>`;
+  }
+}
+function leaveModule(){
+  try{ if(modCleanup) modCleanup(); }catch(e){}
+  modCleanup = null;
+  $("#modBody").innerHTML = "";
+}
+$("#modTiles").addEventListener("click", e => {
+  const t = e.target.closest("[data-mod]");
+  if(t) openModule(t.getAttribute("data-mod"));
+});
+$("#modBack").onclick = () => { leaveModule(); showScreen("#s-home"); updateHome(); };
+
+/* ---- 模組登記表畫面 ---- */
+function saveMods(){ saveJSON(KEY_MODS, modMeta); renderModTiles(); }
+function renderMods(){
+  $("#modList").innerHTML = modMeta.map(m => {
+    const ix = modIdx.find(x => x.id === m.id);
+    const newer = ix && (Number(ix.version) || 1) > (Number(m.version) || 1);
+    return `<div class="packrow${m.enabled ? "" : " off"}">
+      <div class="ptop"><input type="checkbox" data-men="${esc(m.id)}" ${m.enabled ? "checked" : ""} aria-label="喺主頁顯示"><b>${esc(m.icon || "🧩")} ${esc(m.name)}</b></div>
+      <div class="small muted">${esc(m.description || "")}・v${esc(m.version || 1)}</div>
+      <div class="row">
+        ${newer ? `<button type="button" class="btn sm" data-mup="${esc(m.id)}">有新版・更新</button>` : ""}
+        <button type="button" class="btn ghost danger sm" data-mdel="${esc(m.id)}">移除</button>
+      </div></div>`;
+  }).join("") || '<p class="muted">未有模組。喺下面「可加入」揀一個。</p>';
+  $("#modAvail").innerHTML = modIdx.filter(x => !modMeta.some(m => m.id === x.id)).map(x =>
+    `<div class="packrow"><div class="ptop"><b>${esc(x.icon || "🧩")} ${esc(x.name || x.id)}</b></div>
+      <div class="small muted">${esc(x.description || "")}・v${esc(x.version || 1)}</div>
+      <div class="row"><button type="button" class="btn sm" data-madd="${esc(x.id)}">加入</button></div></div>`
+  ).join("");
+}
+async function loadModIndex(){
+  const url = new URL("modules/index.json", location.href).href;
+  $("#modMsg").className = "msg"; $("#modMsg").textContent = "載入清單中…";
+  try{
+    const j = JSON.parse(await fetchText(url));
+    if(!j || !Array.isArray(j.modules)) throw new Error("唔係清單格式");
+    modIdx = j.modules.filter(x => x && x.id && x.file).map(x => ({ ...x, url: new URL(x.file, url).href }));
+    $("#modMsg").textContent = modIdx.length ? "" : "清單係空嘅。";
+  }catch(err){
+    modIdx = [];
+    $("#modMsg").className = "msg err";
+    $("#modMsg").textContent = "載入清單失敗：" + err.message;
+  }
+  renderMods();
+}
+async function addModule(info){
+  const m = { id: String(info.id).replace(/[^\w-]/g, "_"), name: info.name || info.id, icon: info.icon || "🧩",
+              description: info.description || "", version: Number(info.version) || 1, url: info.url, enabled: true };
+  try{ await loadModule(m); }catch(err){ toast("模組無效：" + (err.message || err)); return false; }
+  const i = modMeta.findIndex(x => x.id === m.id);
+  if(i >= 0){ m.enabled = modMeta[i].enabled; modMeta[i] = m; } else modMeta.push(m);
+  saveMods(); renderMods();
+  return true;
+}
+$("#modAvail").addEventListener("click", async e => {
+  const t = e.target.closest("[data-madd]");
+  if(!t) return;
+  const x = modIdx.find(y => y.id === t.getAttribute("data-madd"));
+  if(x && await addModule(x)) toast("已加入「" + x.name + "」");
+});
+$("#modList").addEventListener("change", e => {
+  const id = e.target.getAttribute && e.target.getAttribute("data-men");
+  const m = id && modMeta.find(x => x.id === id);
+  if(m){ m.enabled = e.target.checked; saveMods(); renderMods(); }
+});
+$("#modList").addEventListener("click", async e => {
+  const t = e.target.closest("button");
+  if(!t) return;
+  const del = t.getAttribute("data-mdel"), up = t.getAttribute("data-mup");
+  if(del){
+    const m = modMeta.find(x => x.id === del);
+    if(!m || !confirm(`移除模組「${m.name}」？`)) return;
+    if(confirm("同時刪除呢個模組存咗嘅資料？\n（撳「取消」會保留資料，之後再加入嗰陣仲喺度）")) modDropData(del);
+    modMeta = modMeta.filter(x => x.id !== del);
+    saveMods(); renderMods();
+  }else if(up){
+    const x = modIdx.find(y => y.id === up);
+    if(x && await addModule(x)) toast("已更新");
+  }
+});
+$("#modUrlBtn").onclick = async () => {
+  const url = $("#modUrl").value.trim();
+  if(!/^https?:\/\//i.test(url)){ toast("請輸入 http(s) 網址"); return; }
+  if(!confirm("模組係可執行嘅程式碼，會有權限讀寫呢個頁面所有資料。\n只加入你信得過（自己 repo）嘅模組。繼續？")) return;
+  try{
+    const mod = await import(url);
+    const meta = mod.meta;
+    if(!meta || !meta.id || typeof mod.mount !== "function") throw new Error("模組要有 export meta 同 mount()");
+    if(await addModule({ ...meta, url })){ $("#modUrl").value = ""; toast("已加入「" + meta.name + "」"); }
+  }catch(err){ toast("失敗：" + (err.message || err)); }
+};
+$("#toMods").onclick = () => { showScreen("#s-mods"); renderMods(); loadModIndex(); };
+$("#modsBack").onclick = () => { showScreen("#s-home"); updateHome(); };
 
 updateHome();
 initPacks();

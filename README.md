@@ -30,3 +30,20 @@ setogroup/
 - 題目 id 由題目文字自動產生；改咗題目文字等於新題（舊錯題記錄唔會跟）。
 - 舊題庫包入面嘅題目 id 保持 `b_0…b_549`，所以舊錯題記錄仍然有效。
 - 用 `file://` 打開時 fetch 讀唔到網址，請用 GitHub Pages 網址。
+
+## 生字包
+包可以只含生字：`"vocab":["word=中文|English", …]`（或 `{word,zh,en,level}`）。貼上文字格式：
+```
+生字｜Road signs
+程度：A2
+stop=停|a sign telling you to stop
+```
+Flashcard 頂部「來源」下拉可以只睇某個包嘅生字。
+
+## 模組
+```
+modules/
+├─ index.json     ← 清單：{"modules":[{id,name,icon,description,file,version}]}
+└─ bookmarks.js   ← export const meta={…}; export function mount(ctx){…}
+```
+主頁「模組登記表」→ 加入／移除。模組資料存喺 `eq_mod_<id>_*`，備份會包含。改咗模組要將 index.json 嘅 version 加 1。
