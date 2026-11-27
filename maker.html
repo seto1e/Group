@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>題庫製作工具</title>
+<style>
+:root{--bg:#f4f5fa;--surface:#fff;--ink:#1b2236;--muted:#667089;--line:#d9dce8;--accent:#2250dc;--accent-soft:#e3e9fb;--ok:#18794e;--bad:#c0392b;--warn:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#12151f;--surface:#1b2030;--ink:#e8ebf5;--muted:#9aa3bd;--line:#2c3350;--accent:#7c9cff;--accent-soft:#25304f;--ok:#4cc38a;--bad:#ff7b6b;--warn:#e6b450}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Noto Sans TC",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:24px;margin:8px 0 4px} h2{font-size:18px;margin:22px 0 8px}
+.sub,.small{color:var(--muted)} .small{font-size:13.5px}
+.seg{display:flex;gap:6px;margin:12px 0}
+.seg button,.tabs button,.btn{font:inherit;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.seg button.on,.tabs button.on,.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:8px 0 14px}
+.tabs button{white-space:nowrap;padding:7px 12px;font-size:15px}
+.btn.sm{padding:4px 10px;font-size:14px;border-radius:8px}
+.btn.danger{color:var(--bad)}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 0}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:4px}
+textarea{resize:vertical}
+input[type=radio]{width:auto;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:0 14px 12px;margin:10px 0}
+.card summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none;display:flex;gap:8px;align-items:baseline}
+.card summary::-webkit-details-marker{display:none}
+.card .no{color:var(--accent);min-width:28px}
+.bad{color:var(--bad);font-size:13px;margin-left:auto}
+.opt{display:flex;gap:8px;align-items:center;margin-top:6px}.opt input[type=text],.opt input:not([type]){margin:0}
+.opt b{width:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.vrow{display:grid;grid-template-columns:1.1fr 1fr 1.6fr 74px 34px;gap:6px;margin:6px 0;align-items:center}
+.vrow input,.vrow select{margin:0;padding:6px 8px}
+@media (max-width:560px){.vrow{grid-template-columns:1fr 1fr 34px}.vrow .en,.vrow .lv{grid-column:1/3}}
+.lrow{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+pre.out{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px;max-height:340px;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+.msgs{list-style:none;padding:0;margin:8px 0}.msgs li{padding:6px 10px;border-radius:8px;margin:4px 0;font-size:14.5px;cursor:pointer}
+.msgs .e{background:rgba(192,57,43,.12)} .msgs .w{background:rgba(183,121,31,.14)} .msgs .o{background:rgba(24,121,78,.12);cursor:default}
+.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14.5px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2236;color:#fff;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:.95}
+code{background:var(--accent-soft);padding:1px 5px;border-radius:5px;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>題庫製作工具</h1>
+  <p class="sub">填好題目 → 下載 JSON → 放入 repo 嘅 <code>packs/</code>（或 <code>resources/</code>）。草稿會自動儲存喺呢部機。</p>
+  <div class="seg" id="modeSeg">
+    <button type="button" data-mode="pack">題庫包</button>
+    <button type="button" data-mode="links">固定連結</button>
+  </div>
+  <div class="row" style="margin-top:0">
+    <label class="btn sm" style="margin:0;display:inline-block">載入現有 JSON<input type="file" id="loadFile" accept=".json,application/json" hidden></label>
+    <button type="button" class="btn sm danger" id="clearBtn">清空草稿</button>
+  </div>
+  <div id="app"></div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+const DEFAULT_LEVELS = ['A1','A2','B1','B2','C1'];
+function parseVocab(str){
+  if(!str) return [];
+  return String(str).split(/[；;]+/).map(part => part.trim()).filter(Boolean).map(part => {
+    const eq = part.indexOf("=");
+    if(eq === -1) return { word: part, rest: "" };
+    return { word: part.slice(0, eq).trim(), rest: part.slice(eq + 1).trim() };
+  });
+}
+function normVocab(v){
+  if(!Array.isArray(v)) return [];
+  const out = [];
+  v.forEach(it => {
+    if(typeof it === "string"){
+      parseVocab(it).forEach(x => {
+        if(!x.word) return;
+        const parts = x.rest.split("|");
+        out.push({ word: x.word, zh: (parts[0] || "").trim(), en: (parts[1] || "").trim(), level: "B1" });
+      });
+    }else if(it && typeof it.word === "string" && it.word.trim()){
+      out.push({ word: it.word.trim(), zh: String(it.zh || ""), en: String(it.en || ""), level: DEFAULT_LEVELS.includes(it.level) ? it.level : "B1" });
+    }
+  });
+  return out;
+}
+function splitVocabBlocks(raw){
+  const blocks = String(raw || "").split(/\r?\n\s*\r?\n/);
+  const vocab = [], rest = [];
+  blocks.forEach(b => {
+    const lines = b.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if(lines.length && /^生字[｜|]/.test(lines[0])){
+      let level = "B1";
+      lines.slice(1).forEach(l => {
+        const m = l.match(/^程度[：:]\s*(A1|A2|B1|B2|C1)/i);
+        if(m){ level = m[1].toUpperCase(); return; }
+        normVocab([l.replace(/^[-•·]\s*/, "")]).forEach(x => vocab.push({ ...x, level }));
+      });
+    }else if(b.trim()){ rest.push(b); }
+  });
+  return { vocab, restText: rest.join("\n\n") };
+}
+function parseImport(raw){
+  const blocks = raw.split(/\r?\n\s*\r?\n/).map(s => s.trim()).filter(Boolean);
+  const parsedQs = [];
+  const parsedOrders = [];
+  const errors = [];
+
+  blocks.forEach((blk, idx) => {
+    const lines = blk.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if(!lines.length) return;
+
+    if(/^排序[｜|]/.test(lines[0])){
+      const topic = lines[0].replace(/^排序[｜|]\s*/, "").trim();
+      let first = "";
+      const items = [];
+      let curItem = null;
+      lines.slice(1).forEach(line => {
+        if(/^首句[：:]/.test(line)){
+          first = line.replace(/^首句[：:]\s*/, "").trim();
+        }else if(/^\d+[\.、）\)]\s*/.test(line)){
+          curItem = { id: "o_" + idx + "_" + items.length, text: line.replace(/^\d+[\.、）\)]\s*/, "").trim(), cue: "", why: "" };
+          items.push(curItem);
+        }else if(/^重點[：:]/.test(line) && curItem){
+          curItem.cue = line.replace(/^重點[：:]\s*/, "").trim();
+        }else if(/^方法[：:]/.test(line) && curItem){
+          curItem.why = line.replace(/^方法[：:]\s*/, "").trim();
+        }
+      });
+      if(first && items.length >= 2){
+        parsedOrders.push({ topic, level: "B1", first, items });
+      }else{
+        errors.push(`第 ${idx + 1} 段排序題格式唔齊。`);
+      }
+      return;
+    }
+
+    let topic = "";
+    let level = "B1";
+    let cat = "vocab";
+    let explain = "";
+    let vocab = "";
+    let explicitAns = "";
+    const optLines = [];
+    const stemLines = [];
+
+    let i = 0;
+    if(lines.length >= 3 && !/^[A-Da-d][\.、\)]\s*/.test(lines[0]) && !/^[✱\*]\s*[A-Da-d][\.、\)]\s*/.test(lines[0]) && !/^(程度|分類)[：:]/.test(lines[0])){
+      if(lines[0].length <= 45 && !/[.?!…]$/.test(lines[0]) && lines.length > 3){
+        topic = lines[0];
+        i = 1;
+      }
+    }
+
+    for(; i < lines.length; i++){
+      const line = lines[i];
+      if(/^程度[：:]/.test(line)){
+        const lv = line.replace(/^程度[：:]\s*/, "").trim().toUpperCase();
+        if(DEFAULT_LEVELS.includes(lv)) level = lv;
+      }else if(/^分類[：:]/.test(line)){
+        const c = line.replace(/^分類[：:]\s*/, "").trim().toLowerCase();
+        if(c.includes("文法") || c.includes("grammar")) cat = "grammar";
+        else cat = "vocab";
+      }else if(/^解釋[：:]/.test(line)){
+        explain = line.replace(/^解釋[：:]\s*/, "").trim();
+      }else if(/^生字[：:]/.test(line)){
+        vocab = line.replace(/^生字[：:]\s*/, "").trim();
+      }else if(/^答案[：:]\s*[A-Da-d]/i.test(line)){
+        explicitAns = line.replace(/^答案[：:]\s*/i, "").trim().charAt(0).toUpperCase();
+      }else if(/^[✱\*]?\s*[A-Da-d][\.、\)]\s*/.test(line)){
+        const marked = /^[✱\*]/.test(line);
+        const clean = line.replace(/^[✱\*]\s*/, "");
+        const letter = clean.charAt(0).toUpperCase();
+        const text = clean.replace(/^[A-Da-d][\.、\)]\s*/, "").trim();
+        optLines.push({ letter, text, marked });
+      }else{
+        stemLines.push(line);
+      }
+    }
+
+    const qText = stemLines.join("\n").trim();
+    if(!qText || optLines.length < 2){
+      errors.push(`第 ${idx + 1} 段唔似完整選擇題。`);
+      return;
+    }
+
+    let answer = explicitAns;
+    if(!answer){
+      const m = optLines.find(o => o.marked);
+      if(m) answer = m.letter;
+    }
+    if(!answer){
+      errors.push(`第 ${idx + 1} 段未標明正確答案。`);
+      return;
+    }
+
+    parsedQs.push({
+      id: "u_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+      topic, level, cat,
+      q: qText,
+      options: optLines.map(o => o.text),
+      answer, explain, vocab
+    });
+  });
+
+  return { parsedQs, parsedOrders, errors };
+}
+const LV = DEFAULT_LEVELS, LETTERS = ['A','B','C','D'];
+const KEY = 'mk_draft_v1';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+
+function fresh(){
+  return { mode:'pack', tab:'meta', qf:'', vf:'', qLimit:40,
+    pack:{ name:'', id:'', idAuto:true, description:'', version:1, questions:[], orders:[], vocab:[], notes:[] },
+    links:[] };
+}
+let S = (() => { try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.pack) return { ...fresh(), ...d }; }catch(e){} return fresh(); })();
+let saveT = null;
+function save(){ clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 300); }
+
+const slug = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const newQ = () => ({ topic:'', level:'', cat:'', q:'', options:['', '', ''], correct:0, explain:'', vocab:'', _open:true });
+const newO = () => ({ topic:'', level:'', first:'', items:[{text:'',cue:'',why:''},{text:'',cue:'',why:''},{text:'',cue:'',why:''}], _open:true });
+
+/* ---------- 驗證 ---------- */
+function validatePack(){
+  const p = S.pack, E = [], W = [];
+  if(!p.name.trim()) E.push({m:'未填包名稱', t:'meta'});
+  if(!/^[\w.-]+$/.test(p.id)) E.push({m:'包 id 只可以用英文字母、數字、- _ .', t:'meta'});
+  if(!p.questions.length && !p.orders.length && !p.vocab.length && !(p.notes||[]).length) E.push({m:'包入面冇任何內容', t:'meta'});
+  const seen = new Map();
+  p.questions.forEach((q, i) => {
+    const at = { t:'q', i };
+    if(!q.q.trim()) E.push({ m:`選擇題 ${i+1}：題目係空嘅`, ...at });
+    if(q.options.length < 2) E.push({ m:`選擇題 ${i+1}：最少要 2 個選項`, ...at });
+    if(q.options.some(o => !o.trim())) E.push({ m:`選擇題 ${i+1}：有空白選項`, ...at });
+    if(!(q.correct >= 0 && q.correct < q.options.length)) E.push({ m:`選擇題 ${i+1}：未揀正確答案`, ...at });
+    const k = q.q.trim().toLowerCase();
+    if(k){ if(seen.has(k)) W.push({ m:`選擇題 ${i+1} 同第 ${seen.get(k)+1} 題一樣`, ...at }); else seen.set(k, i); }
+    if(q.vocab && !/=/.test(q.vocab)) W.push({ m:`選擇題 ${i+1}：生字格式應該係 word=中文|English`, ...at });
+  });
+  p.orders.forEach((o, i) => {
+    const at = { t:'o', i };
+    if(!o.first.trim()) E.push({ m:`排序題 ${i+1}：未填首句`, ...at });
+    if(o.items.length < 2) E.push({ m:`排序題 ${i+1}：最少要 2 句（首句之後）`, ...at });
+    if(o.items.some(x => !x.text.trim())) E.push({ m:`排序題 ${i+1}：有空白句子`, ...at });
+  });
+  const vs = new Set();
+  p.vocab.forEach((v, i) => {
+    if(!v.word.trim()) E.push({ m:`生字 ${i+1}：冇字`, t:'v', i });
+    const k = v.word.trim().toLowerCase();
+    if(k){ if(vs.has(k)) W.push({ m:`生字「${v.word}」重複`, t:'v', i }); vs.add(k); }
+    if(v.word.trim() && !v.zh.trim() && !v.en.trim()) W.push({ m:`生字「${v.word}」冇解釋`, t:'v', i });
+  });
+  return { E, W };
+}
+function validateLinks(){
+  const E = [], W = [], seen = new Set();
+  S.links.forEach((l, i) => {
+    if(!/^https?:\/\//i.test(l.url.trim())) E.push({ m:`連結 ${i+1}：網址要以 http(s):// 開頭`, t:'links', i });
+    if(seen.has(l.url.trim())) W.push({ m:`連結 ${i+1} 重複`, t:'links', i }); seen.add(l.url.trim());
+  });
+  if(!S.links.length) E.push({ m:'未有連結', t:'links' });
+  return { E, W };
+}
+const qWarn = q => [!q.q.trim(), q.options.length < 2 || q.options.some(o => !o.trim()), !(q.correct >= 0 && q.correct < q.options.length)].filter(Boolean);
+
+/* ---------- 輸出 ---------- */
+function exportQ(q){
+  const o = {};
+  if(q.id) o.id = q.id;
+  ['topic','level','cat'].forEach(k => { if(q[k]) o[k] = q[k]; });
+  o.q = q.q.trim(); o.options = q.options.map(x => x.trim()); o.answer = LETTERS[q.correct];
+  if(q.explain && q.explain.trim()) o.explain = q.explain.trim();
+  if(q.vocab && q.vocab.trim()) o.vocab = q.vocab.trim();
+  return o;
+}
+function exportO(o){
+  const r = {};
+  if(o.topic) r.topic = o.topic;
+  if(o.level) r.level = o.level;
+  r.first = o.first.trim();
+  r.items = o.items.map((x, i) => { const it = { id: String.fromCharCode(97 + i), text: x.text.trim() }; if(x.cue) it.cue = x.cue.trim(); if(x.why) it.why = x.why.trim(); return it; });
+  if(o.mine) r.mine = true;
+  return r;
+}
+function lines(key, arr){ return `"${key}":[\n` + arr.map(x => JSON.stringify(x)).join(',\n') + '\n]'; }
+function buildPackJSON(){
+  const p = S.pack, parts = [
+    `"format":"seto-pack"`, `"id":${JSON.stringify(p.id)}`, `"name":${JSON.stringify(p.name.trim())}`,
+    `"description":${JSON.stringify(p.description.trim())}`, `"version":${Number(p.version) || 1}` ];
+  if(p.questions.length) parts.push(lines('questions', p.questions.map(exportQ)));
+  if(p.orders.length) parts.push(lines('orders', p.orders.map(exportO)));
+  if(p.vocab.length) parts.push(lines('vocab', p.vocab.map(v => ({ word:v.word.trim(), zh:v.zh.trim(), en:v.en.trim(), level:v.level || 'B1' }))));
+  if((p.notes || []).length) parts.push(lines('notes', p.notes));
+  return '{\n' + parts.join(',\n') + '\n}\n';
+}
+function buildLinksJSON(){
+  return '{\n' + lines('links', S.links.map(l => { const o = {}; if(l.group) o.group = l.group.trim(); if(l.title) o.title = l.title.trim(); o.url = l.url.trim(); if(l.note) o.note = l.note.trim(); return o; })) + '\n}\n';
+}
+function download(name, text){
+  const url = URL.createObjectURL(new Blob([text], { type:'application/json;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ---------- 貼上轉換 ---------- */
+function parseTable(text){
+  const d = text.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){ if(c === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; }
+    else if(c === '"' && !cell) q = true;
+    else if(c === d){ row.push(cell); cell = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function tableToQs(text){
+  const rows = parseTable(text), errs = [], out = [];
+  if(!rows.length) return { out, errs };
+  const names = { q:/^(question|stem|題目|題|問題|q)$/i, a:/^a$/i, b:/^b$/i, c:/^c$/i, d:/^d$/i, ans:/^(answer|ans|答案|正確答案)$/i,
+                  explain:/^(explain|explanation|解釋|解析)$/i, vocab:/^(vocab|生字)$/i, level:/^(level|程度)$/i, cat:/^(cat|category|分類)$/i, topic:/^(topic|主題)$/i };
+  let col = { q:0, a:1, b:2, c:3, d:4, ans:5, explain:6, vocab:7, level:8, cat:9, topic:10 }, start = 0;
+  const head = rows[0].map(x => x.trim());
+  if(head.some(h => names.q.test(h))){
+    col = {}; head.forEach((h, i) => { for(const k in names) if(col[k] === undefined && names[k].test(h)) col[k] = i; });
+    start = 1;
+  }
+  const get = (r, k) => (col[k] === undefined ? '' : (r[col[k]] || '').trim());
+  rows.slice(start).forEach((r, n) => {
+    const no = n + 1 + start, stem = get(r, 'q');
+    if(!stem){ errs.push(`第 ${no} 行：冇題目`); return; }
+    const cols = ['a','b','c','d'].map(k => ({ k, t:get(r, k) })).filter(x => x.t);
+    if(cols.length < 2){ errs.push(`第 ${no} 行：最少要 2 個選項`); return; }
+    const ans = get(r, 'ans'); let idx = -1;
+    const m = ans.match(/^([A-Da-d1-4])[\s.、)）]*$/);
+    if(m){ const L = isNaN(m[1]) ? m[1].toLowerCase() : 'abcd'[Number(m[1]) - 1]; idx = cols.findIndex(x => x.k === L); }
+    else if(ans) idx = cols.findIndex(x => x.t.toLowerCase() === ans.toLowerCase());
+    if(idx < 0){ errs.push(`第 ${no} 行：答案「${ans}」對唔上選項`); return; }
+    const lv = get(r, 'level').toUpperCase(), ct = get(r, 'cat').toLowerCase();
+    out.push({ topic:get(r, 'topic'), level: LV.includes(lv) ? lv : '', cat: /文法|grammar/.test(ct) ? 'grammar' : /詞彙|vocab/.test(ct) ? 'vocab' : '',
+               q:stem, options:cols.map(x => x.t), correct:idx, explain:get(r, 'explain'), vocab:get(r, 'vocab') });
+  });
+  return { out, errs };
+}
+function textToItems(text){
+  const sv = splitVocabBlocks(text), r = parseImport(sv.restText);
+  return {
+    qs: r.parsedQs.map(q => ({ topic:q.topic || '', level:q.level || '', cat:q.cat || '', q:q.q, options:q.options, correct:Math.max(0, LETTERS.indexOf(q.answer)), explain:q.explain || '', vocab:q.vocab || '' })),
+    os: r.parsedOrders.map(o => ({ topic:o.topic || '', level:o.level || '', first:o.first, items:o.items.map(x => ({ text:x.text, cue:x.cue || '', why:x.why || '' })) })),
+    vs: sv.vocab.map(v => ({ word:v.word, zh:v.zh, en:v.en, level:v.level || 'B1' })),
+    errs: r.errors
+  };
+}
+function convertPaste(text, fmt){
+  const t = text.trim(); if(!t) return { qs:[], os:[], vs:[], errs:[] };
+  let kind = fmt;
+  if(kind === 'auto'){
+    if(/\t/.test(t)) kind = 'table';
+    else if(/^[✱*]?\s*[A-Da-d][.、)]/m.test(t) || /(排序|生字)[｜|]/.test(t)) kind = 'text';
+    else if(/,/.test(t) && t.split('\n').length > 1) kind = 'table';
+    else kind = 'text';
+  }
+  if(kind === 'table'){ const r = tableToQs(t); return { qs:r.out, os:[], vs:[], errs:r.errs, kind }; }
+  return { ...textToItems(t), kind };
+}
+function urlsFrom(text){
+  const f = (text.match(/https?:\/\/[^\s<>"'）)，。！？、；：」』]+/gi) || []).map(u => u.replace(/[.,;!?]+$/, ''));
+  return [...new Set(f)];
+}
+
+/* ---------- 畫面 ---------- */
+const optsLv = v => `<option value="">—</option>` + LV.map(l => `<option ${v === l ? 'selected' : ''}>${l}</option>`).join('');
+const optsCat = v => `<option value="">—</option><option value="grammar" ${v === 'grammar' ? 'selected' : ''}>文法</option><option value="vocab" ${v === 'vocab' ? 'selected' : ''}>詞彙</option>`;
+
+function qCard(q, i){
+  const P = `pack.questions.${i}`, w = qWarn(q).length;
+  return `<details class="card" data-open="questions.${i}" ${q._open ? 'open' : ''} id="q${i}">
+    <summary><span class="no">${i + 1}</span><span>${esc((q.q || '（未填題目）').slice(0, 60))}</span>${w ? `<span class="bad">⚠ ${w}</span>` : ''}</summary>
+    <div class="grid2">
+      <label>主題<input data-p="${P}.topic" value="${esc(q.topic)}" placeholder="例：Part 1 第 3 題"></label>
+      <label>程度<select data-p="${P}.level">${optsLv(q.level)}</select></label>
+      <label>分類<select data-p="${P}.cat">${optsCat(q.cat)}</select></label>
+    </div>
+    <label>題目<textarea rows="2" data-p="${P}.q">${esc(q.q)}</textarea></label>
+    <label>選項（點圓圈 = 正確答案）</label>
+    ${q.options.map((o, j) => `<div class="opt"><input type="radio" name="c${i}" data-correct="${i}.${j}" ${q.correct === j ? 'checked' : ''}><b>${LETTERS[j]}</b><input data-p="${P}.options.${j}" value="${esc(o)}"><button type="button" class="btn sm" data-act="optdel" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}
+    ${q.options.length < 4 ? `<div class="row"><button type="button" class="btn sm" data-act="optadd" data-i="${i}">＋ 加選項</button></div>` : ''}
+    <label>解釋（選填）<textarea rows="2" data-p="${P}.explain">${esc(q.explain)}</textarea></label>
+    <label>生字（選填）<input data-p="${P}.vocab" value="${esc(q.vocab)}" placeholder="word=中文|English；word2=中文|English"></label>
+    <div class="row"><button type="button" class="btn sm" data-act="qup" data-i="${i}">↑</button><button type="button" class="btn sm" data-act="qdown" data-i="${i}">↓</button><button type="button" class="btn sm" data-act="qdup" data-i="${i}">複製</button><button type="button" class="btn sm danger" data-act="qdel" data-i="${i}">刪除</button></div>
+  </details>`;
+}
+function oCard(o, i){
+  const P = `pack.orders.${i}`;
+  return `<details class="card" data-open="orders.${i}" ${o._open ? 'open' : ''} id="o${i}">
+    <summary><span class="no">${i + 1}</span><span>${esc((o.topic || o.first || '（未填）').slice(0, 60))}</span></summary>
+    <div class="grid2"><label>主題<input data-p="${P}.topic" value="${esc(o.topic)}"></label><label>程度<select data-p="${P}.level">${optsLv(o.level)}</select></label></div>
+    <label>首句（固定喺第一位，唔參與排序）<textarea rows="2" data-p="${P}.first">${esc(o.first)}</textarea></label>
+    <label>其餘句子（按正確次序由上到下填）</label>
+    ${o.items.map((x, j) => `<div class="lrow"><b>${j + 2}.</b>
+      <textarea rows="2" data-p="${P}.items.${j}.text" placeholder="句子">${esc(x.text)}</textarea>
+      <input data-p="${P}.items.${j}.cue" value="${esc(x.cue)}" placeholder="重點詞（選填，例：However）">
+      <input data-p="${P}.items.${j}.why" value="${esc(x.why)}" placeholder="排序理由（選填）">
+      <div class="row"><button type="button" class="btn sm" data-act="iup" data-i="${i}" data-j="${j}">↑</button><button type="button" class="btn sm" data-act="idown" data-i="${i}" data-j="${j}">↓</button><button type="button" class="btn sm danger" data-act="idel" data-i="${i}" data-j="${j}">✕</button></div></div>`).join('')}
+    <div class="row"><button type="button" class="btn sm" data-act="iadd" data-i="${i}">＋ 加一句</button><button type="button" class="btn sm" data-act="odup" data-i="${i}">複製</button><button type="button" class="btn sm danger" data-act="odel" data-i="${i}">刪除</button></div>
+  </details>`;
+}
+
+function renderTabs(){
+  const p = S.pack;
+  const tabs = S.mode === 'pack'
+    ? [['meta','包資料'],['q',`選擇題 ${p.questions.length}`],['o',`排序題 ${p.orders.length}`],['v',`生字 ${p.vocab.length}`],['paste','貼上轉換'],['out','輸出']]
+    : [['links',`連結 ${S.links.length}`],['out','輸出']];
+  if(!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  return `<div class="tabs">${tabs.map(t => `<button type="button" data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>`;
+}
+function panelMeta(){
+  const p = S.pack;
+  return `<label>包名稱（顯示喺圖書館）<input data-p="pack.name" value="${esc(p.name)}" placeholder="例：Part 1 第 1 卷"></label>
+    <label>包 id（英文／數字，用作檔名；之後唔好改，否則錯題記錄接唔返）<input id="packId" data-p="pack.id" value="${esc(p.id)}" placeholder="例：part1-01"></label>
+    <label>簡介<input data-p="pack.description" value="${esc(p.description)}" placeholder="例：52 題，詞彙＋文法"></label>
+    <label>版本（改咗內容就加 1，手機會顯示「有新版」）<input type="number" min="1" data-p="pack.version" value="${esc(p.version)}"></label>
+    ${(p.notes || []).length ? `<div class="note">呢個包有 ${p.notes.length} 節教學筆記，工具唔會改動，輸出時原樣保留。</div>` : ''}`;
+}
+function panelQ(){
+  const f = S.qf.trim().toLowerCase();
+  const idx = S.pack.questions.map((q, i) => i).filter(i => !f || (S.pack.questions[i].q + ' ' + S.pack.questions[i].topic).toLowerCase().includes(f));
+  const shown = idx.slice(0, S.qLimit);
+  return `<div class="row" style="margin-top:0"><button type="button" class="btn pri" data-act="qadd">＋ 新增選擇題</button></div>
+    <input data-f="qf" value="${esc(S.qf)}" placeholder="搜尋題目…" style="margin-top:10px">
+    <div class="small">${f ? `符合 ${idx.length} / ` : '共 '}${S.pack.questions.length} 題</div>
+    ${shown.map(i => qCard(S.pack.questions[i], i)).join('')}
+    ${idx.length > shown.length ? `<div class="row"><button type="button" class="btn" data-act="qmore">顯示更多（仲有 ${idx.length - shown.length} 題）</button></div>` : ''}`;
+}
+function panelO(){
+  return `<div class="row" style="margin-top:0"><button type="button" class="btn pri" data-act="oadd">＋ 新增排序題</button></div>
+    <div class="small">共 ${S.pack.orders.length} 組</div>${S.pack.orders.map(oCard).join('')}`;
+}
+function panelV(){
+  const f = S.vf.trim().toLowerCase();
+  const idx = S.pack.vocab.map((v, i) => i).filter(i => !f || (S.pack.vocab[i].word + S.pack.vocab[i].zh).toLowerCase().includes(f));
+  const shown = idx.slice(0, 120);
+  return `<label>批量加入（每行一個：<code>word=中文|English</code>，可以加 <code>;</code> 分隔多個）<textarea id="vbulk" rows="5" placeholder="roundabout=環島|a circular junction&#10;junction=路口|where roads meet"></textarea></label>
+    <div class="row"><select id="vbulkLv" style="width:auto"><option>B1</option>${LV.filter(x => x !== 'B1').map(x => `<option>${x}</option>`).join('')}</select><button type="button" class="btn pri" data-act="vbulk">加入</button><button type="button" class="btn" data-act="vadd">＋ 空白一行</button></div>
+    <input data-f="vf" value="${esc(S.vf)}" placeholder="搜尋生字…" style="margin-top:14px">
+    <div class="small">${f ? `符合 ${idx.length} / ` : '共 '}${S.pack.vocab.length} 個${idx.length > shown.length ? '（只顯示頭 120 個，用搜尋縮窄）' : ''}</div>
+    ${shown.map(i => { const v = S.pack.vocab[i], P = `pack.vocab.${i}`; return `<div class="vrow" id="v${i}"><input data-p="${P}.word" value="${esc(v.word)}" placeholder="word"><input data-p="${P}.zh" value="${esc(v.zh)}" placeholder="中文"><input class="en" data-p="${P}.en" value="${esc(v.en)}" placeholder="English"><select class="lv" data-p="${P}.level">${LV.map(l => `<option ${v.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select><button type="button" class="btn sm danger" data-act="vdel" data-i="${i}">✕</button></div>`; }).join('')}`;
+}
+function panelPaste(){
+  return `<div class="note">支援三種貼法：<br>① 你而家用緊嘅文字格式（✱ 標答案、<code>排序｜</code>、<code>生字｜</code>）<br>② 由 Excel／Google Sheets 直接複製（有 Tab）或者 CSV。欄位次序：題目、A、B、C、D、答案、解釋、生字、程度、分類、主題。第一行如果係標題（question、A、B、C、D、answer…）會自動按名稱對欄。答案可以係 A–D、1–4 或者選項原文。</div>
+    <label>格式<select id="pasteFmt"><option value="auto">自動判斷</option><option value="text">文字格式（✱）</option><option value="table">Excel／CSV 表格</option></select></label>
+    <textarea id="pasteBox" rows="10" placeholder="喺度貼上…" style="margin-top:10px"></textarea>
+    <div id="pastePrev" class="small" style="margin-top:6px"></div>
+    <div class="row"><button type="button" class="btn pri" id="pasteGo" disabled>加入到包</button></div>`;
+}
+function panelLinks(){
+  return `<div class="note">呢度整嘅係 <code>resources/links.json</code>，連結收藏模組開嗰陣會自動顯示喺「固定連結」，所有裝置都一樣。標題留空嘅話，模組會自動讀（YouTube 會顯示縮圖）。</div>
+    <label>批量貼上網址（可以夾雜其他文字，一行一條）<textarea id="lbulk" rows="4" placeholder="https://www.youtube.com/watch?v=…"></textarea></label>
+    <div class="row"><input id="lgroup" placeholder="分組（選填，例：免費跟讀）" style="width:auto;flex:1"><button type="button" class="btn pri" data-act="lbulk">加入</button><button type="button" class="btn" data-act="ladd">＋ 空白一行</button></div>
+    ${S.links.map((l, i) => `<div class="lrow" id="l${i}"><div class="grid2"><label>分組<input data-p="links.${i}.group" value="${esc(l.group)}"></label><label>標題（選填）<input data-p="links.${i}.title" value="${esc(l.title)}"></label></div>
+      <label>網址<input data-p="links.${i}.url" value="${esc(l.url)}"></label><label>備註（選填）<input data-p="links.${i}.note" value="${esc(l.note)}"></label>
+      <div class="row"><button type="button" class="btn sm" data-act="lup" data-i="${i}">↑</button><button type="button" class="btn sm" data-act="ldown" data-i="${i}">↓</button><button type="button" class="btn sm danger" data-act="ldel" data-i="${i}">刪除</button></div></div>`).join('')}`;
+}
+function panelOut(){
+  const isPack = S.mode === 'pack', { E, W } = isPack ? validatePack() : validateLinks();
+  const json = isPack ? buildPackJSON() : buildLinksJSON();
+  const p = S.pack, fname = isPack ? (p.id || 'pack') + '.json' : 'links.json';
+  const counts = [p.questions.length && p.questions.length + ' 題', p.orders.length && p.orders.length + ' 組排序', p.vocab.length && p.vocab.length + ' 個生字'].filter(Boolean).join('・');
+  const snippet = isPack ? `{ "id": ${JSON.stringify(p.id)}, "name": ${JSON.stringify(p.name)}, "description": ${JSON.stringify(p.description)}, "file": ${JSON.stringify(p.id + '.json')}, "version": ${Number(p.version) || 1}, "count": ${JSON.stringify(counts)} }` : '';
+  return `<ul class="msgs">${E.map(x => `<li class="e" data-jump='${JSON.stringify({ t:x.t, i:x.i })}'>✖ ${esc(x.m)}</li>`).join('')}${W.map(x => `<li class="w" data-jump='${JSON.stringify({ t:x.t, i:x.i })}'>⚠ ${esc(x.m)}</li>`).join('')}${!E.length && !W.length ? '<li class="o">✔ 冇發現問題</li>' : ''}</ul>
+    <div class="row"><button type="button" class="btn pri" data-act="download">下載 ${esc(fname)}</button><button type="button" class="btn" data-act="copy">複製 JSON</button>${isPack ? '<button type="button" class="btn" data-act="vbump">版本 +1</button>' : ''}</div>
+    <h2>放去邊</h2>
+    ${isPack ? `<ol class="small"><li>下載嘅檔案放入 repo 嘅 <code>packs/</code> 資料夾。</li><li>喺 <code>packs/index.json</code> 嘅 <code>"packs"</code> 入面加（或更新）呢一行：<pre class="out">${esc(snippet)}</pre></li><li>手機圖書館撳「載入可用清單」→「加入」（已加入嘅會顯示「有新版」）。</li></ol>`
+      : `<ol class="small"><li>下載嘅檔案放入 repo 嘅 <code>resources/links.json</code>（覆蓋舊檔）。</li><li>連結收藏模組下次開就會顯示。</li></ol>`}
+    <h2>預覽</h2><pre class="out">${esc(json.slice(0, 6000))}${json.length > 6000 ? '\n…（只顯示頭 6000 字，下載有完整內容）' : ''}</pre>`;
+}
+function render(){
+  const panels = { meta:panelMeta, q:panelQ, o:panelO, v:panelV, paste:panelPaste, links:panelLinks, out:panelOut };
+  $('#app').innerHTML = renderTabs() + panels[S.tab]();
+  save();
+}
+
+/* ---------- 事件 ---------- */
+function setPath(path, val){
+  const k = path.split('.'); let o = S;
+  for(let i = 0; i < k.length - 1; i++) o = o[k[i]];
+  const last = k[k.length - 1];
+  o[last] = last === 'version' ? Math.max(1, parseInt(val) || 1) : val;
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.p){
+    setPath(t.dataset.p, t.value);
+    if(t.dataset.p === 'pack.name' && S.pack.idAuto){ S.pack.id = slug(S.pack.name); const el = $('#packId'); if(el) el.value = S.pack.id; }
+    if(t.dataset.p === 'pack.id') S.pack.idAuto = false;
+    if(/\.(q|first|topic)$/.test(t.dataset.p)){ const d = t.closest('details'); if(d){ const sp = d.querySelector('summary span:nth-child(2)'); if(sp) sp.textContent = (t.value || '（未填）').slice(0, 60); } }
+    save();
+  }else if(t.dataset.f){
+    S[t.dataset.f] = t.value; if(t.dataset.f === 'qf') S.qLimit = 40; render();
+    const el = document.querySelector(`[data-f="${t.dataset.f}"]`); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }else if(t.id === 'pasteBox' || t.id === 'pasteFmt'){ previewPaste(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.correct){ const [i, j] = t.dataset.correct.split('.').map(Number); S.pack.questions[i].correct = j; save(); }
+  else if(t.dataset.p && t.tagName === 'SELECT'){ save(); }
+  else if(t.id === 'pasteFmt'){ previewPaste(); }
+}, true);
+document.addEventListener('toggle', e => {
+  const t = e.target; if(t.dataset && t.dataset.open){ const [k, i] = t.dataset.open.split('.'); S.pack[k][i]._open = t.open; save(); }
+}, true);
+
+let pasteRes = null;
+function previewPaste(){
+  const box = $('#pasteBox'); if(!box) return;
+  pasteRes = convertPaste(box.value, $('#pasteFmt').value);
+  const r = pasteRes, n = r.qs.length + r.os.length + r.vs.length;
+  $('#pasteGo').disabled = n === 0;
+  $('#pastePrev').innerHTML = box.value.trim()
+    ? `識別到：${r.qs.length} 條選擇題、${r.os.length} 條排序題、${r.vs.length} 個生字（${r.kind === 'table' ? '表格' : '文字格式'}）${r.errs.length ? `<ul>${r.errs.slice(0, 15).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}` : '';
+}
+function move(arr, i, d){ const j = i + d; if(j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+const cloneObj = o => JSON.parse(JSON.stringify(o));
+
+document.addEventListener('click', e => {
+  const seg = e.target.closest('#modeSeg button'); if(seg){ S.mode = seg.dataset.mode; S.tab = S.mode === 'pack' ? 'meta' : 'links'; render(); return; }
+  const tab = e.target.closest('[data-tab]'); if(tab){ S.tab = tab.dataset.tab; render(); return; }
+  const jp = e.target.closest('[data-jump]'); if(jp){ jump(JSON.parse(jp.dataset.jump)); return; }
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act, i = Number(b.dataset.i), j = Number(b.dataset.j), P = S.pack;
+  const done = () => render();
+  switch(a){
+    case 'qadd': P.questions.push(newQ()); S.qf = ''; S.qLimit = Math.max(S.qLimit, P.questions.length); done(); setTimeout(() => { const el = $('#q' + (P.questions.length - 1)); if(el){ el.scrollIntoView({ block:'center' }); const ta = el.querySelector('textarea'); if(ta) ta.focus(); } }, 0); break;
+    case 'qmore': S.qLimit += 40; done(); break;
+    case 'qup': move(P.questions, i, -1); done(); break;
+    case 'qdown': move(P.questions, i, 1); done(); break;
+    case 'qdup': P.questions.splice(i + 1, 0, cloneObj(P.questions[i])); delete P.questions[i + 1].id; done(); break;
+    case 'qdel': if(confirm('刪除呢題？')){ P.questions.splice(i, 1); done(); } break;
+    case 'optadd': P.questions[i].options.push(''); done(); break;
+    case 'optdel': { const q = P.questions[i]; if(q.options.length <= 2){ toast('最少要 2 個選項'); break; } q.options.splice(j, 1); if(q.correct === j) q.correct = 0; else if(q.correct > j) q.correct--; done(); break; }
+    case 'oadd': P.orders.push(newO()); done(); break;
+    case 'odup': P.orders.splice(i + 1, 0, cloneObj(P.orders[i])); done(); break;
+    case 'odel': if(confirm('刪除呢組排序題？')){ P.orders.splice(i, 1); done(); } break;
+    case 'iadd': P.orders[i].items.push({ text:'', cue:'', why:'' }); done(); break;
+    case 'iup': move(P.orders[i].items, j, -1); done(); break;
+    case 'idown': move(P.orders[i].items, j, 1); done(); break;
+    case 'idel': if(P.orders[i].items.length > 2){ P.orders[i].items.splice(j, 1); done(); } else toast('最少要 2 句'); break;
+    case 'vadd': P.vocab.unshift({ word:'', zh:'', en:'', level:'B1' }); done(); break;
+    case 'vdel': P.vocab.splice(i, 1); done(); break;
+    case 'vbulk': {
+      const lv = $('#vbulkLv').value, add = normVocab($('#vbulk').value.split(/\r?\n/).filter(x => x.trim())).map(v => ({ ...v, level:lv }));
+      if(!add.length){ toast('冇識別到生字（格式 word=中文|English）'); break; }
+      const have = new Set(P.vocab.map(v => v.word.toLowerCase())); let n = 0;
+      add.forEach(v => { if(!have.has(v.word.toLowerCase())){ P.vocab.push(v); have.add(v.word.toLowerCase()); n++; } });
+      toast(`加入 ${n} 個${add.length - n ? `（${add.length - n} 個重複略過）` : ''}`); done(); break;
+    }
+    case 'ladd': S.links.push({ group:'', title:'', url:'', note:'' }); done(); break;
+    case 'lbulk': {
+      const urls = urlsFrom($('#lbulk').value), g = $('#lgroup').value.trim(), have = new Set(S.links.map(l => l.url.trim()));
+      const add = urls.filter(u => !have.has(u)); add.forEach(u => S.links.push({ group:g, title:'', url:u, note:'' }));
+      toast(add.length ? `加入 ${add.length} 條` : '搵唔到新連結'); done(); break;
+    }
+    case 'lup': move(S.links, i, -1); done(); break;
+    case 'ldown': move(S.links, i, 1); done(); break;
+    case 'ldel': S.links.splice(i, 1); done(); break;
+    case 'vbump': P.version = (Number(P.version) || 1) + 1; toast('版本 ' + P.version); done(); break;
+    case 'download': {
+      const { E } = S.mode === 'pack' ? validatePack() : validateLinks();
+      if(E.length && !confirm(`仲有 ${E.length} 個錯誤，有問題嘅項目會被 App 略過。仍然下載？`)) break;
+      download(S.mode === 'pack' ? (S.pack.id || 'pack') + '.json' : 'links.json', S.mode === 'pack' ? buildPackJSON() : buildLinksJSON()); break;
+    }
+    case 'copy': (navigator.clipboard ? navigator.clipboard.writeText(S.mode === 'pack' ? buildPackJSON() : buildLinksJSON()).then(() => toast('已複製'), () => toast('複製失敗')) : toast('呢個瀏覽器唔支援複製')); break;
+  }
+});
+document.addEventListener('click', e => {
+  if(e.target.id !== 'pasteGo' || !pasteRes) return;
+  const r = pasteRes, P = S.pack;
+  r.qs.forEach(q => P.questions.push({ ...q, _open:false }));
+  r.os.forEach(o => P.orders.push({ ...o, _open:false }));
+  const have = new Set(P.vocab.map(v => v.word.toLowerCase()));
+  r.vs.forEach(v => { if(!have.has(v.word.toLowerCase())){ P.vocab.push(v); have.add(v.word.toLowerCase()); } });
+  toast(`已加入 ${r.qs.length} 題・${r.os.length} 組排序・${r.vs.length} 個生字`);
+  S.tab = r.qs.length ? 'q' : r.os.length ? 'o' : 'v'; S.qLimit = Math.max(S.qLimit, 40); render();
+});
+function jump(x){
+  if(x.t === 'meta' || x.t === 'links' && x.i === undefined){ S.tab = x.t === 'meta' ? 'meta' : 'links'; render(); return; }
+  S.tab = x.t === 'q' ? 'q' : x.t === 'o' ? 'o' : x.t === 'v' ? 'v' : 'links'; S.qf = ''; S.vf = '';
+  if(x.t === 'q'){ S.qLimit = Math.max(S.qLimit, x.i + 1); S.pack.questions[x.i]._open = true; }
+  if(x.t === 'o') S.pack.orders[x.i]._open = true;
+  render();
+  const el = $('#' + (x.t === 'links' ? 'l' : x.t) + x.i); if(el) el.scrollIntoView({ block:'center' });
+}
+$('#clearBtn').onclick = () => { if(confirm('清空成個草稿？（唔會影響已下載嘅檔案）')){ S = fresh(); render(); } };
+$('#loadFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    const hasDraft = S.pack.questions.length || S.pack.orders.length || S.pack.vocab.length || S.links.length;
+    if(hasDraft && !confirm('載入會取代而家嘅草稿，繼續？')) return;
+    const base = fresh();
+    if(j && Array.isArray(j.links)){
+      base.mode = 'links'; base.tab = 'links';
+      base.links = j.links.filter(l => l && l.url).map(l => ({ group:l.group || '', title:l.title || '', url:l.url, note:l.note || '' }));
+    }else{
+      const raw = Array.isArray(j) ? { questions:j } : j;
+      if(!raw || typeof raw !== 'object' || !(raw.questions || raw.orders || raw.vocab || raw.notes)) throw new Error('唔係題庫包或者連結清單');
+      const p = base.pack;
+      p.name = raw.name || f.name.replace(/\.json$/i, ''); p.id = raw.id || slug(p.name); p.idAuto = false;
+      p.description = raw.description || ''; p.version = Number(raw.version) || 1;
+      p.questions = (raw.questions || []).filter(q => q && q.q && Array.isArray(q.options)).map(q => ({ ...q, topic:q.topic || '', level:q.level || '', cat:q.cat || '', options:q.options.map(String), correct:Math.max(0, LETTERS.indexOf(String(q.answer).toUpperCase())), explain:q.explain || '', vocab:q.vocab || '', answer:undefined, _open:false }));
+      p.orders = (raw.orders || []).filter(o => o && o.first && Array.isArray(o.items)).map(o => ({ ...o, topic:o.topic || '', level:o.level || '', items:o.items.map(x => ({ text:x.text || '', cue:x.cue || '', why:x.why || '' })), _open:false }));
+      p.vocab = normVocab(raw.vocab || []);
+      p.notes = Array.isArray(raw.notes) ? raw.notes : [];
+      base.mode = 'pack'; base.tab = 'meta';
+    }
+    S = base; render(); toast('已載入 ' + f.name);
+  }catch(err){ toast('載入失敗：' + err.message); }
+};
+render();
+</script>
+</body>
+</html>

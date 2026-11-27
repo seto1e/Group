@@ -1,0 +1,7 @@
+{
+"links":[
+{"group":"範例（可刪）","title":"BBC Learning English","url":"https://www.bbc.co.uk/learningenglish","note":"免費英文學習（BBC）"},
+{"group":"範例（可刪）","title":"Take a practice theory test","url":"https://www.gov.uk/take-practice-theory-test","note":"英國政府官方理論考試練習"},
+{"group":"範例（可刪）","url":"https://www.youtube.com/watch?v=abc12345678","note":"範例：標題留空，由模組自動讀取"}
+]
+}

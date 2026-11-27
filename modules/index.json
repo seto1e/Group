@@ -1,5 +1,5 @@
 {
  "modules": [
-  { "id": "bookmarks", "name": "連結收藏", "icon": "🔖", "description": "貼影片／網頁連結，顯示縮圖同標題；YouTube 可內嵌播放或開 App", "file": "bookmarks.js", "version": 1 }
+  { "id": "bookmarks", "name": "連結收藏", "icon": "🔖", "description": "固定連結（放喺 GitHub，所有裝置同步）＋自己加嘅連結；有縮圖同標題", "file": "bookmarks.js", "version": 2 }
  ]
 }

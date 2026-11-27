@@ -47,3 +47,11 @@ modules/
 └─ bookmarks.js   ← export const meta={…}; export function mount(ctx){…}
 ```
 主頁「模組登記表」→ 加入／移除。模組資料存喺 `eq_mod_<id>_*`，備份會包含。改咗模組要將 index.json 嘅 version 加 1。
+
+## 製作工具 maker.html
+開 `…/maker.html`：填選擇題／排序題／生字，或者貼上 Excel／CSV／文字格式，下載 JSON 放入 `packs/`。
+「固定連結」模式整 `resources/links.json`。可以「載入現有 JSON」再修改，草稿自動存喺該部機。
+
+## 固定連結
+`resources/links.json`：`{"links":[{"group":"分組","title":"標題（可留空）","url":"https://…","note":"備註"}]}`
+連結收藏模組（v2）會讀呢個檔，所有裝置一樣；標題留空會自動讀取。
