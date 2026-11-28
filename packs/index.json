@@ -175,6 +175,54 @@
    "file": "vocab-confusables.json",
    "version": 1,
    "count": "35 個生字"
+  },
+  {
+   "id": "prac-conditionals-1",
+   "name": "練習｜Conditionals 1（第一、零、第二條件）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-conditionals-1.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-conditionals-2",
+   "name": "練習｜Conditionals 2（第三條件、混合條件）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-conditionals-2.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modifiers",
+   "name": "練習｜程度副詞（gradable／non-gradable）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modifiers.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-contrast",
+   "name": "練習｜Contrast（despite／although／even though／though）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-contrast.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-used-to",
+   "name": "練習｜used to／be used to／get used to",
+   "description": "真題 16＋自創 6",
+   "file": "prac-used-to.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "notes-extra",
+   "name": "補充筆記（條件進階、程度副詞、Contrast、used to）",
+   "description": "四節補充",
+   "file": "notes-extra.json",
+   "version": 1,
+   "count": "4 節"
   }
  ]
 }
