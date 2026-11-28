@@ -180,6 +180,10 @@ summary{cursor:pointer;font-weight:700;padding:10px 0}
 .packrow .ptop input[type=checkbox]{width:22px;height:22px;flex:none}
 .packrow .row{margin-top:8px;flex-wrap:wrap}
 .btn.sm{padding:6px 12px;font-size:14px;min-height:0}
+.packchecks{max-height:220px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;padding:4px 12px;margin-top:8px;background:var(--surface)}
+.packchecks label{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:15px;color:var(--ink)}
+.packchecks input{width:20px;height:20px;margin:0;flex:none}
+.packchecks small{color:var(--muted);margin-left:auto;white-space:nowrap}
 .ocard.dragsrc{opacity:.3}
 .odrag{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 8px 24px rgba(0,0,0,.28);margin:0!important;transform:scale(1.02)}
 .oslot.odrop{box-shadow:inset 0 3px 0 0 var(--accent)}
@@ -261,6 +265,12 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
       <span class="chev" aria-hidden="true">V</span>
     </button>
     <div class="settings-body" id="settingsBody" hidden="">
+      <div class="field" style="display:block">
+        <div>題庫包（可以多揀；唔揀 ＝ 全部）</div>
+        <div id="packChecks" class="packchecks"></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" id="packClear">全部題庫包（清除選擇）</button></div>
+      </div>
+
       <label class="field">題目分類
         <select id="catFilter">
           <option value="all">全部分類</option>
@@ -783,8 +793,31 @@ function getAllQuestions(){
   return [...b, ...u];
 }
 
+/* 題庫包篩選：prefs.packs ＝ 揀咗嘅包 id（空 ＝ 全部） */
+function packSelection(){
+  const sel = Array.isArray(prefs.packs) ? prefs.packs : [];
+  if(!sel.length) return null;
+  const have = new Set(packOptions().map(p => p.id));
+  const ok = sel.filter(id => have.has(id));
+  return ok.length ? new Set(ok) : null;   // 揀咗嘅包都唔喺度 → 當全部
+}
+function packOptions(){
+  const m = new Map();
+  BUILTIN.forEach(q => {
+    const k = q._packId || "?";
+    const e = m.get(k) || { id: k, name: q._pack || "題庫包", n: 0 };
+    e.n++; m.set(k, e);
+  });
+  const arr = [...m.values()];
+  if(userQs.length) arr.push({ id: "__user", name: "自加題目（舊版）", n: userQs.length });
+  return arr;
+}
+const packOk = (q, sel) => !sel || sel.has(q.source === "user" ? "__user" : q._packId);
+
 function filterQuestions(all){
+  const psel = packSelection();
   return all.filter(q => {
+    if(!packOk(q, psel)) return false;
     if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
     if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
     if(prefs.cat === "builtin" && q.source !== "builtin") return false;
@@ -816,6 +849,7 @@ function updateHome(){
   $("#wrongN").textContent = wrongN;
   $("#storeWarn").hidden = storageOk;
 
+  renderPackChecks();
   $("#catFilter").value = prefs.cat || "all";
   $("#levelFilter").value = prefs.level || "all";
   $("#voiceAccent").value = prefs.voice || "en-GB";
@@ -849,7 +883,17 @@ function updateHome(){
   countInput.value = String(c);
 
   const drawText = pickVal === "exam" ? "連環考場(52+6+12)" : `抽${c}題`;
-  $("#settingsSummary").textContent = `${catLabel(prefs.cat)}・${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
+  const psel = packSelection();
+  $("#settingsSummary").textContent = `${psel ? psel.size + " 個題庫包" : "全部題庫包"}・${catLabel(prefs.cat)}・${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
+}
+
+function renderPackChecks(){
+  const box = $("#packChecks");
+  if(!box) return;
+  const sel = packSelection();
+  const opts = packOptions();
+  box.innerHTML = opts.length ? opts.map(p => `<label><input type="checkbox" value="${esc(p.id)}" ${sel && sel.has(p.id) ? "checked" : ""}><span>${esc(p.name)}</span><small>${p.n} 題</small></label>`).join("")
+    : '<p class="small muted">未有題庫包（去題庫圖書館加入）</p>';
 }
 
 function savePrefs(){
@@ -861,6 +905,9 @@ function savePrefs(){
     mainPick: pickEl ? pickEl.value : "quiz",
     onlyWrong: $("#onlyWrong").checked,
     shuffleOpts: $("#shuffleOpts").checked,
+    packs: document.querySelectorAll("#packChecks input").length
+      ? [...document.querySelectorAll("#packChecks input:checked")].map(x => x.value)
+      : (Array.isArray(prefs.packs) ? prefs.packs : []),
     cat: $("#catFilter").value,
     level: $("#levelFilter").value,
     voice: $("#voiceAccent").value,
@@ -1020,8 +1067,10 @@ function startQuiz(isExam, onFinish){
   quizFinishCallback = typeof onFinish === "function" ? onFinish : null;
 
   const all = getAllQuestions();
+  const psel = packSelection();
   let pool = examFlag
     ? all.filter(q => {
+        if(!packOk(q, psel)) return false;
         if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
         if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
         if(prefs.cat === "builtin" && q.source !== "builtin") return false;
@@ -1469,7 +1518,9 @@ function getAllOrders(){
 let orderPool = [], orderIdx = 0, orderPicked = [], orderChecked = false, orderExam = false, orderFinishCallback = null;
 
 function initOrderSession(isExam, onFinish){
-  const all = getAllOrders();
+  const psel = packSelection();
+  let all = getAllOrders().filter(o => !psel || psel.has(o._packId || "__user"));
+  if(!all.length) all = getAllOrders();
   orderExam = Boolean(isExam);
   orderFinishCallback = typeof onFinish === "function" ? onFinish : null;
   orderPool = orderExam ? shuffle(all).slice(0, Math.min(6, all.length)) : all;
@@ -2126,6 +2177,8 @@ document.querySelectorAll('input[name="mainPick"]').forEach(r => {
 $("#startBtn").onclick = () => launchSelectedMode();
 $("#count").onchange = () => { savePrefs(); updateHome(); };
 $("#catFilter").onchange = () => { savePrefs(); updateHome(); };
+$("#packChecks").addEventListener("change", () => { savePrefs(); updateHome(); });
+$("#packClear").onclick = () => { prefs.packs = []; document.querySelectorAll("#packChecks input").forEach(x => { x.checked = false; }); savePrefs(); updateHome(); };
 $("#levelFilter").onchange = () => { savePrefs(); updateHome(); };
 $("#voiceAccent").onchange = () => { savePrefs(); };
 $("#voiceRate").onchange = () => { savePrefs(); speak("Hello. This is the reading speed you chose."); };
@@ -2293,9 +2346,9 @@ function rebuildData(){
       const id = q.id || packQid(q);
       if(seen.has(id)) return;
       seen.add(id);
-      qs.push({ ...q, id, _pack: m.name });
+      qs.push({ ...q, id, _pack: m.name, _packId: m.id });
     });
-    (p.orders || []).forEach(o => os.push({ ...o, _pack: m.name }));
+    (p.orders || []).forEach(o => os.push({ ...o, _pack: m.name, _packId: m.id }));
     (p.notes || []).forEach(n => ns.push(n));
     (p.vocab || []).forEach(v => vs.push({ ...v, _pack: m.name }));
   });
