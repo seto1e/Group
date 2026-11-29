@@ -319,6 +319,22 @@
    "file": "listening-part3-a.json",
    "version": 1,
    "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-b",
+   "name": "對話聽力 Part 3（第二批 12 條）",
+   "description": "兩人對話／獨白，附完整原文同解釋",
+   "file": "listening-part3-b.json",
+   "version": 1,
+   "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-orig1",
+   "name": "自創長對話聽力（8 條）",
+   "description": "更似真考試長度嘅雙人對話／獨白，自創",
+   "file": "listening-part3-orig1.json",
+   "version": 1,
+   "count": "8 條聽力"
   }
  ]
 }
