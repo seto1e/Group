@@ -1,25 +1,7 @@
 {
 "links":[
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=rT01xBA_XhI"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=8SGnsT44P1k"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=j_OCOcj7rjc"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=Bu55AF-VFcs"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=upl0l0TMVM0"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=CsABiPjnIag"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=jUOZRPKdwCM"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=aOTcHDf8xIE"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=8JnoQESdVqM"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=CeSNCDbX7KQ"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=gz5_TWiz9To"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=q1BSh6Q1664"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=I_IKZblTKEA"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=NemqkWSivMo"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=PIvrl8W_jh0"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=0XPMnKm5fTU"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=iro36NeCEJk"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=z_8BBCg9cNw"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=FCIIIDYkqTo"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=cRyPrHCKX9A"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=3idEBX6tF-I"}
+{"group":"範例（可刪）","title":"BBC Learning English","url":"https://www.bbc.co.uk/learningenglish","note":"免費英文學習（BBC）"},
+{"group":"範例（可刪）","title":"Take a practice theory test","url":"https://www.gov.uk/take-practice-theory-test","note":"英國政府官方理論考試練習"},
+{"group":"範例（可刪）","url":"https://www.youtube.com/watch?v=abc12345678","note":"範例：標題留空，由模組自動讀取"}
 ]
 }

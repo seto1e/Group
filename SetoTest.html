@@ -141,6 +141,12 @@ h2{font-size:19px;margin:26px 0 8px}
 .vchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:13.5px}
 .vchip b{margin-right:2px}
 .nav{display:flex;gap:10px;margin-top:22px}
+.sit{margin:14px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14.5px;color:var(--muted)}
+.dlgq{font-size:19px;font-weight:700;line-height:1.45;margin:12px 0 8px}
+.script{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface)}
+.script .dl{margin:4px 0;line-height:1.5}
+.script .dl b{display:inline-block;min-width:3.6em;color:var(--accent)}
+.speakbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .nav .btn{flex:1}
 .nav .btn.ghost{flex:0 0 38%}
 
@@ -346,6 +352,10 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
       <input type="radio" name="mainPick" value="listen">
       <div><b>聽力練習</b><span>朗讀星期、時間、金額、電話號碼</span></div>
     </label>
+    <label class="pick-mode" data-pick="dialog">
+      <input type="radio" name="mainPick" value="dialog">
+      <div><b>對話聽力（Part 3）</b><span>兩個人對話／廣播／新聞，朗讀後揀答案，答完睇原文同解釋</span></div>
+    </label>
     <label class="pick-mode exam-pick" data-pick="exam">
       <input type="radio" name="mainPick" value="exam">
       <div><b>模擬考試（真實考場連環闖關）</b><span>第1關 選擇題 52 題（45s/題）→ 第2關 排序 6 題（1:15/題）→ 第3關 聽力 12 題（1:45/題・限聽 2 次），到時自動下一題／下一關，唔畀返轉頭</span></div>
@@ -482,6 +492,7 @@ C. just
 
 <!-- 聽力 -->
 <section class="screen" id="s-listen"><div id="listenBody"></div></section>
+<section class="screen" id="s-dlg"><div id="dlgBody"></div></section>
 
 <!-- Flashcard -->
 <section class="screen" id="s-flashcard"><div id="fcBody"></div></section>
@@ -512,7 +523,8 @@ const KEY_USER='eq_user_questions_v1',
 
 const DEFAULT_LEVELS=['A1','A2','B1','B2','C1'];
 
-let BUILTIN = [], BUILTIN_ORDERS = [], NOTES = [], VOCAB_EXTRA = [];   // 由已啟用嘅題庫包組成（見「題庫包管理」）
+let BUILTIN = [], BUILTIN_ORDERS = [], NOTES = [], VOCAB_EXTRA = [], LISTEN_DLG = [];
+let dlgTok = 0;   // 由已啟用嘅題庫包組成（見「題庫包管理」）
 
 
 
@@ -753,6 +765,7 @@ function esc(s){
 }
 function showScreen(id){
   stopTimer();
+  dlgTok++;
   if("speechSynthesis" in window) window.speechSynthesis.cancel();
   document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
   $(id).classList.add("active");
@@ -808,6 +821,11 @@ function packOptions(){
     const e = m.get(k) || { id: k, name: q._pack || "題庫包", n: 0 };
     e.n++; m.set(k, e);
   });
+  LISTEN_DLG.forEach(x => {
+    const k = x._packId || "?";
+    const e = m.get(k) || { id: k, name: x._pack || "題庫包", n: 0 };
+    e.l = (e.l || 0) + 1; m.set(k, e);
+  });
   const arr = [...m.values()];
   if(userQs.length) arr.push({ id: "__user", name: "自加題目（舊版）", n: userQs.length });
   return arr;
@@ -841,8 +859,8 @@ function voiceLabel(v){
 function updateHome(){
   const all = getAllQuestions();
   const matched = filterQuestions(all);
-  $("#homeStats").textContent = `題庫共 ${all.length} 題（題庫包 ${BUILTIN.length}・自加 ${userQs.length}）｜目前篩選符合 ${matched.length} 題`;
-  $("#emptyNote").hidden = (all.length + BUILTIN_ORDERS.length + VOCAB_EXTRA.length) > 0;
+  $("#homeStats").textContent = `題庫共 ${all.length} 題（題庫包 ${BUILTIN.length}・自加 ${userQs.length}）｜目前篩選符合 ${matched.length} 題｜對話聽力 ${LISTEN_DLG.length} 條`;
+  $("#emptyNote").hidden = (all.length + BUILTIN_ORDERS.length + VOCAB_EXTRA.length + LISTEN_DLG.length) > 0;
   renderModTiles();
   const idSet = new Set(all.map(q => q.id));
   const wrongN = [...wrongIds].filter(id => idSet.has(id)).length;
@@ -892,7 +910,7 @@ function renderPackChecks(){
   if(!box) return;
   const sel = packSelection();
   const opts = packOptions();
-  box.innerHTML = opts.length ? opts.map(p => `<label><input type="checkbox" value="${esc(p.id)}" ${sel && sel.has(p.id) ? "checked" : ""}><span>${esc(p.name)}</span><small>${p.n} 題</small></label>`).join("")
+  box.innerHTML = opts.length ? opts.map(p => `<label><input type="checkbox" value="${esc(p.id)}" ${sel && sel.has(p.id) ? "checked" : ""}><span>${esc(p.name)}</span><small>${[p.n ? p.n + " 題" : "", p.l ? p.l + " 聽力" : ""].filter(Boolean).join("・")}</small></label>`).join("")
     : '<p class="small muted">未有題庫包（去題庫圖書館加入）</p>';
 }
 
@@ -948,6 +966,8 @@ function launchSelectedMode(){
     initOrderSession(false, null);
     showScreen("#s-order");
     renderOrder();
+  }else if(pick === "dialog"){
+    startDialog(false, null);
   }else if(pick === "listen"){
     initListenSession(false, null);
     showScreen("#s-listen");
@@ -969,9 +989,13 @@ function completeGauntletStage(stage, summary){
   }else if(stage === "order"){
     gauntlet.orderSummary = summary;
     gauntlet.stage = "listen";
-    initListenSession(true, () => completeGauntletStage("listen", { done: listenExamItems.length, total: listenExamItems.length }));
-    showScreen("#s-listen");
-    renderListen();
+    if(LISTEN_DLG.length){
+      startDialog(true, sm => completeGauntletStage("listen", sm));
+    }else{
+      initListenSession(true, () => completeGauntletStage("listen", { done: listenExamItems.length, total: listenExamItems.length }));
+      showScreen("#s-listen");
+      renderListen();
+    }
     toast("第 2 關（排序題）完成，進入第 3 關：聽力題！");
   }else if(stage === "listen"){
     gauntlet.listenSummary = summary;
@@ -993,7 +1017,7 @@ function renderGauntletFinal(){
     <div class="stats-card">
       <p class="aline"><b>第 1 關・選擇題（45s/題）：</b>${qS.rightCount} / ${qS.total}（${qPct}%）・用時 ${fmtSec(qS.sec || 0)}</p>
       <p class="aline"><b>第 2 關・排序題（1:15/題）：</b>已完成 ${oS.done} / ${oS.total} 題</p>
-      <p class="aline"><b>第 3 關・聽力題（1:45/題・限聽2次）：</b>已完成 ${lS.done} / ${lS.total} 題</p>
+      <p class="aline"><b>第 3 關・聽力題（1:45/題・限聽2次）：</b>已完成 ${lS.done} / ${lS.total} 題${lS.right !== undefined ? `・答啱 ${lS.right} 題` : ""}</p>
     </div>
     <div class="row">
       <button type="button" class="btn" id="gAgain">再挑戰一次連環闖關</button>
@@ -1870,6 +1894,235 @@ function renderListen(){
   }
 }
 
+/* ===== 對話聽力（Part 3）：兩把聲輪流朗讀，揀答案，答完睇原文 ===== */
+const KEY_DLG = "eq_dlg_stat_v1";
+let dlgStat = loadJSON(KEY_DLG, {});
+if(!dlgStat || typeof dlgStat !== "object") dlgStat = {};
+let dlgList = [], dlgIdx = 0, dlgPick = {}, dlgPlays = 2, dlgExam = false, dlgFinish = null, dlgSlow = false, dlgShowScript = false, dlgFilter = "all", dlgDone = false;
+try{ if("speechSynthesis" in window){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => {}; } }catch(e){}
+
+const FEM_NAME = /female|woman|samantha|karen|serena|kate|moira|tessa|susan|fiona|victoria|allison|ava\b|zira|hazel|libby|sonia|jenny|aria|martha|stephanie|catherine|amelie|joanna|emma|amy/i;
+const MAL_NAME = /\bmale\b|daniel|alex|fred|oliver|arthur|aaron|ryan|george|david|mark|james|guy|thomas|gordon|brian|matthew|rishi|nathan/i;
+const FEM_LABEL = /^(woman|w|female|mother|mum|mom|girl|lady|she|daughter|wife|sister|waitress|receptionist|customer\s?f)$/i;
+const MAL_LABEL = /^(man|m|male|father|dad|boy|son|husband|brother|waiter|he)$/i;
+function dlgVoices(){
+  let vs = [];
+  try{ vs = window.speechSynthesis.getVoices() || []; }catch(e){}
+  const lang = String(prefs.voice || "en-GB").toLowerCase();
+  let pool = vs.filter(v => String(v.lang || "").toLowerCase().replace("_", "-").startsWith(lang));
+  if(!pool.length) pool = vs.filter(v => /^en/i.test(v.lang || ""));
+  const f = pool.find(v => FEM_NAME.test(v.name)) || pool[0] || null;
+  const m = pool.find(v => MAL_NAME.test(v.name) && !FEM_NAME.test(v.name) && v !== f) || pool.find(v => v !== f) || f;
+  return { f, m, same: f === m };
+}
+function dlgSpeakers(script){
+  const order = [];
+  script.forEach(l => { if(!order.includes(l.s)) order.push(l.s); });
+  return order;
+}
+function dlgGender(label, order){
+  if(FEM_LABEL.test(label)) return "f";
+  if(MAL_LABEL.test(label)) return "m";
+  if(label === "N") return "f";
+  return order.indexOf(label) % 2 === 0 ? "f" : "m";
+}
+function dlgStop(){
+  dlgTok++;
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  const b = $("#dlgPlay"); if(b) b.classList.remove("playing");
+}
+function dlgPlayScript(item){
+  if(!("speechSynthesis" in window)){ toast("呢個瀏覽器唔支援語音朗讀"); return; }
+  dlgStop();
+  const tok = dlgTok;
+  const vc = dlgVoices(), order = dlgSpeakers(item.script);
+  const rate = (Number(prefs.rate) > 0 ? Number(prefs.rate) : 0.94) * (dlgSlow ? 0.8 : 1);
+  let i = 0;
+  const next = () => {
+    if(tok !== dlgTok) return;
+    if(i >= item.script.length){ const b = $("#dlgPlay"); if(b) b.classList.remove("playing"); return; }
+    const ln = item.script[i++];
+    const g = dlgGender(ln.s, order);
+    const u = new SpeechSynthesisUtterance(ln.t);
+    u.lang = prefs.voice || "en-GB";
+    const v = g === "f" ? vc.f : vc.m;
+    if(v) u.voice = v;
+    u.rate = rate;
+    u.pitch = vc.same ? (g === "f" ? 1.2 : 0.8) : 1;
+    u.onend = () => setTimeout(next, 380);
+    u.onerror = () => { if(tok === dlgTok) setTimeout(next, 60); };
+    window.speechSynthesis.speak(u);
+  };
+  next();
+}
+function dlgPrepare(items){
+  return items.map(x => {
+    let opts = x.options.map((t, i) => ({ t, ok: String.fromCharCode(65 + i) === x.answer }));
+    if(prefs.shuffleOpts) opts = shuffle(opts);
+    return { ...x, opts };
+  });
+}
+function dlgPool(){
+  const psel = packSelection();
+  return LISTEN_DLG.filter(x => {
+    if(!packOk(x, psel)) return false;
+    if(prefs.level && prefs.level !== "all" && x.level !== prefs.level) return false;
+    return true;
+  });
+}
+function startDialog(isExam, onFinish){
+  dlgExam = Boolean(isExam);
+  dlgFinish = typeof onFinish === "function" ? onFinish : null;
+  let pool = dlgPool();
+  if(!pool.length) pool = LISTEN_DLG.slice();
+  if(!dlgExam){
+    if(dlgFilter === "wrong") pool = pool.filter(x => dlgStat[x.id] && dlgStat[x.id].last === 0);
+    else if(dlgFilter === "new") pool = pool.filter(x => !dlgStat[x.id]);
+    else if(dlgFilter === "star") pool = pool.filter(x => /^＊/.test(x.q) || /^＊/.test(x.topic || ""));
+  }
+  if(!pool.length){
+    if(dlgExam && dlgFinish){ const cb = dlgFinish; dlgFinish = null; cb({ done: 0, total: 0, right: 0 }); return; }
+    toast(dlgFilter !== "all" && !dlgExam ? "呢個篩選冇題目，轉返全部" : "未有對話聽力題，請先載入題庫包");
+    if(!dlgExam && dlgFilter !== "all"){ dlgFilter = "all"; return startDialog(false, null); }
+    return;
+  }
+  const n = dlgExam ? Math.min(12, pool.length) : pool.length;
+  dlgList = dlgPrepare(shuffle(pool).slice(0, n));
+  dlgIdx = 0; dlgPick = {}; dlgPlays = 2; dlgSlow = false; dlgShowScript = false; dlgDone = false;
+  showScreen("#s-dlg");
+  renderDialog();
+}
+function dlgSummary(){
+  let right = 0;
+  dlgList.forEach((it, i) => { const k = dlgPick[i]; if(k !== undefined && it.opts[k] && it.opts[k].ok) right++; });
+  return { done: Object.keys(dlgPick).length, total: dlgList.length, right };
+}
+function dlgRecord(it, ok){
+  const e = dlgStat[it.id] || { n: 0, ok: 0 };
+  e.n++; if(ok) e.ok++; e.last = ok ? 1 : 0;
+  dlgStat[it.id] = e;
+  saveJSON(KEY_DLG, dlgStat);
+}
+function dlgNext(){
+  if(dlgIdx < dlgList.length - 1){
+    dlgIdx++; dlgPlays = 2; dlgSlow = false; dlgShowScript = false;
+    dlgStop(); renderDialog();
+  }else{
+    dlgStop(); stopTimer();
+    const sm = dlgSummary();
+    if(dlgExam && dlgFinish){ const cb = dlgFinish; dlgFinish = null; cb(sm); return; }
+    dlgDone = true; renderDialog();
+  }
+}
+function renderDialog(){
+  const body = $("#dlgBody");
+  if(dlgDone){
+    const sm = dlgSummary();
+    const pct = sm.total ? Math.round(sm.right / sm.total * 100) : 0;
+    const wrong = dlgList.map((it, i) => ({ it, i })).filter(x => dlgPick[x.i] === undefined || !x.it.opts[dlgPick[x.i]].ok);
+    body.innerHTML = `
+      <button type="button" class="linkbtn" id="dlgHome">← 返回首頁</button>
+      <h1>對話聽力完成</h1>
+      <div class="score">${sm.right}<small> / ${sm.total}</small></div>
+      <p class="muted">正確率 ${pct}%</p>
+      ${wrong.length ? `<h2>要再聽嘅題（${wrong.length}）</h2>` + wrong.map(x => `<div class="review"><div class="small muted">${esc(x.it.topic || "")}</div><div class="stem">${esc(x.it.q)}</div><div class="small">答案：${esc(x.it.opts.find(o => o.ok).t)}</div></div>`).join("") : `<p>全部答啱 👍</p>`}
+      <div class="row"><button type="button" class="btn" id="dlgAgain">再做一輪</button><button type="button" class="btn ghost" id="dlgHome2">返首頁</button></div>`;
+    $("#dlgHome").onclick = $("#dlgHome2").onclick = () => { showScreen("#s-home"); updateHome(); };
+    $("#dlgAgain").onclick = () => startDialog(false, null);
+    return;
+  }
+  const it = dlgList[dlgIdx];
+  const picked = dlgPick[dlgIdx];
+  const answered = picked !== undefined;
+  const reveal = answered && !dlgExam;
+  const optsHtml = it.opts.map((o, i) => {
+    const L = String.fromCharCode(65 + i);
+    let cls = "opt", mark = "";
+    if(answered){
+      cls += " locked";
+      if(reveal){
+        if(o.ok){ cls += " correct"; mark = "✓"; }
+        else if(i === picked){ cls += " wrong"; mark = "✗"; }
+        else cls += " dim";
+      }else if(i === picked){ cls += " picked"; }
+    }
+    return `<div class="opt-wrap"><button type="button" class="${cls}" data-i="${i}" ${answered ? "disabled" : ""}><span class="badge">${L}</span><span class="txt"><span>${esc(o.t)}</span></span><span class="mark">${mark}</span></button></div>`;
+  }).join("");
+  let fb = "";
+  if(reveal){
+    const ok = it.opts[picked].ok;
+    const vl = parseVocab(it.vocab);
+    fb = `<div class="fb ${ok ? "ok" : "bad"}"><p class="verdict">${ok ? "答啱咗！" : "答錯咗（正確：" + esc(it.opts.find(o => o.ok).t) + "）"}</p>
+      ${it.explain ? `<p class="why">${esc(it.explain)}</p>` : ""}
+      ${vl.length ? `<div class="vocab">${vl.map(v => `<span class="vchip"><b>${esc(v.word)}</b>${esc(v.rest)}<button type="button" class="tts-btn" style="width:26px;height:26px;font-size:13px" data-speak="${esc(v.word)}" aria-label="朗讀生字">🔊</button></span>`).join("")}</div>` : ""}
+    </div>`;
+  }
+  const showScr = reveal || (dlgShowScript && !dlgExam);
+  const scr = showScr ? `<div class="script">${it.script.map(l => `<div class="dl"><b>${esc(l.s === "N" ? "旁白" : l.s)}</b>${esc(l.t)}</div>`).join("")}</div>` : "";
+  const canPlay = !dlgExam || dlgPlays > 0;
+  const lastQ = dlgIdx === dlgList.length - 1;
+  const filterSel = dlgExam ? "" : `<select class="inline-sel" id="dlgFilter" aria-label="篩選"><option value="all"${dlgFilter === "all" ? " selected" : ""}>全部</option><option value="new"${dlgFilter === "new" ? " selected" : ""}>未做過</option><option value="wrong"${dlgFilter === "wrong" ? " selected" : ""}>上次答錯</option><option value="star"${dlgFilter === "star" ? " selected" : ""}>＊重點</option></select>`;
+  body.innerHTML = `
+    <div class="topline">
+      <button type="button" class="linkbtn" id="dlgQuit">← 結束</button>
+      <span class="chip">${dlgExam ? "第3關・對話聽力・限聽2次・" : ""}${esc(it.level || "B1")}</span>
+      ${dlgExam ? `<span class="timer" id="dlgTimer">1:45</span>` : filterSel}
+      <span class="count">${dlgIdx + 1} / ${dlgList.length}</span>
+    </div>
+    <h1>對話聽力</h1>
+    ${it.situation ? `<div class="sit">${esc(it.situation)}</div>` : ""}
+    <p class="dlgq">${esc(it.q)}</p>
+    <div class="speakbar">
+      <button type="button" class="btn" id="dlgPlay" ${canPlay ? "" : "disabled"}>🔊 播放${dlgExam ? `（餘 ${dlgPlays} 次）` : ""}</button>
+      <button type="button" class="btn ghost" id="dlgStopBtn">⏹ 停止</button>
+      ${dlgExam ? "" : `<button type="button" class="btn ghost" id="dlgSlowBtn">${dlgSlow ? "🐢 慢速：開" : "🐢 慢速"}</button>`}
+      ${dlgExam || reveal ? "" : `<button type="button" class="btn ghost" id="dlgScrBtn">${dlgShowScript ? "隱藏原文" : "睇原文"}</button>`}
+    </div>
+    <div class="opts">${optsHtml}</div>
+    ${fb}${scr}
+    <div class="nav">
+      ${dlgExam ? "" : `<button type="button" class="btn ghost" id="dlgPrev" ${dlgIdx === 0 ? "disabled" : ""}>← 上一題</button>`}
+      <button type="button" class="btn" id="dlgNextBtn">${lastQ ? (dlgExam ? ((gauntlet && gauntlet.active) ? "完成連環闖關 →" : "完成") : "完成") : "下一題 →"}</button>
+    </div>`;
+  $("#dlgQuit").onclick = () => { dlgStop(); stopTimer(); gauntlet = null; dlgFinish = null; showScreen("#s-home"); updateHome(); };
+  $("#dlgPlay").onclick = () => {
+    if(dlgExam){ if(dlgPlays <= 0) return; dlgPlays--; }
+    dlgPlayScript(it);
+    $("#dlgPlay").classList.add("playing");
+    if(dlgExam){ const b = $("#dlgPlay"); b.textContent = `🔊 播放（餘 ${dlgPlays} 次）`; if(dlgPlays <= 0) b.disabled = true; }
+  };
+  $("#dlgStopBtn").onclick = dlgStop;
+  if(!dlgExam){
+    $("#dlgSlowBtn").onclick = () => { dlgSlow = !dlgSlow; $("#dlgSlowBtn").textContent = dlgSlow ? "🐢 慢速：開" : "🐢 慢速"; };
+    const sb = $("#dlgScrBtn"); if(sb) sb.onclick = () => { dlgShowScript = !dlgShowScript; renderDialogKeep(); };
+    $("#dlgPrev").onclick = () => { if(dlgIdx > 0){ dlgIdx--; dlgPlays = 2; dlgShowScript = false; dlgStop(); renderDialog(); } };
+    $("#dlgFilter").onchange = e => { dlgFilter = e.target.value; dlgStop(); startDialog(false, null); };
+  }
+  body.querySelectorAll(".opt").forEach(b => {
+    b.onclick = () => {
+      if(dlgPick[dlgIdx] !== undefined) return;
+      const i = Number(b.getAttribute("data-i"));
+      dlgPick[dlgIdx] = i;
+      dlgRecord(it, it.opts[i].ok);
+      if(dlgExam){ renderDialogKeep(); } else { dlgStop(); renderDialog(); }
+    };
+  });
+  body.querySelectorAll("[data-speak]").forEach(btn => { btn.onclick = () => speak(btn.getAttribute("data-speak")); });
+  $("#dlgNextBtn").onclick = dlgNext;
+  if(dlgExam){
+    startCountdown(105, rem => { const el = $("#dlgTimer"); if(el){ el.textContent = fmtSec(rem); el.classList.toggle("urgent", rem <= 20); } }, dlgNext);
+  }
+}
+/* 重畫但保持朗讀同倒數唔中斷（只換內容，唔重設計時） */
+function renderDialogKeep(){
+  const keepSec = secLeft, wasExam = dlgExam, tok = dlgTok;
+  renderDialog();
+  if(wasExam){
+    startCountdown(Math.max(1, keepSec), rem => { const el = $("#dlgTimer"); if(el){ el.textContent = fmtSec(rem); el.classList.toggle("urgent", rem <= 20); } }, dlgNext);
+  }
+  dlgTok = tok;
+}
+
 /* Flashcard 生字卡 */
 function buildFlashcards(){
   const map = new Map();
@@ -2297,15 +2550,39 @@ function cleanPack(raw, d){
   const os = (raw.orders || []).filter(o => o && typeof o.first === "string" && Array.isArray(o.items) && o.items.length >= 1);
   const ns = (raw.notes || []).filter(n => n && n.title && Array.isArray(n.blocks));
   const vs = normVocab(raw.vocab);
-  if(!qs.length && !os.length && !ns.length && !vs.length) throw new Error("搵唔到有效嘅題目、排序題、筆記或生字");
+  const ls = (raw.listening || []).map(x => {
+    if(!x || typeof x.q !== "string" || !Array.isArray(x.options) || x.options.length < 2) return null;
+    const ai = String(x.answer || "").toUpperCase().charCodeAt(0) - 65;
+    if(!(ai >= 0 && ai < x.options.length)) return null;
+    const sc = normScript(x.script);
+    if(!sc.length) return null;
+    return { ...x, answer: String(x.answer).toUpperCase(), script: sc };
+  }).filter(Boolean);
+  if(!qs.length && !os.length && !ns.length && !vs.length && !ls.length) throw new Error("搵唔到有效嘅題目、排序題、筆記、生字或聽力題");
   return {
     format: "seto-pack",
     id: String(raw.id || d.id || ("p-" + Date.now().toString(36))).replace(/[^\w.-]/g, "_"),
     name: String(raw.name || d.name || "未命名題庫包"),
     description: String(raw.description || ""),
     version: Number(raw.version) || 1,
-    questions: qs, orders: os, notes: ns, vocab: vs
+    questions: qs, orders: os, notes: ns, vocab: vs, listening: ls
   };
+}
+/* 聽力稿：陣列 [{s:"A",t:"…"}] 或者文字（每行「A: …」「Man: …」，冇講者標籤嘅行當旁白 N） */
+function normScript(sc){
+  const out = [];
+  if(typeof sc === "string"){
+    sc.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+      const m = l.match(/^([A-Za-z][A-Za-z ]{0,14})[:：]\s*(.+)$/);
+      if(m) out.push({ s: m[1].trim(), t: m[2].trim() }); else out.push({ s: "N", t: l });
+    });
+  }else if(Array.isArray(sc)){
+    sc.forEach(x => {
+      if(typeof x === "string"){ out.push({ s: "N", t: x.trim() }); }
+      else if(x && typeof x.t === "string" && x.t.trim()) out.push({ s: String(x.s || "N").trim() || "N", t: x.t.trim() });
+    });
+  }
+  return out.filter(x => x.t);
 }
 function parsePackText(txt, d){
   const t = String(txt || "").trim();
@@ -2327,7 +2604,7 @@ async function installPack(pack, source){
   const meta = {
     id: pack.id, name: pack.name, description: pack.description, version: pack.version,
     enabled: ex ? ex.enabled : true, source, added: ex ? ex.added : Date.now(),
-    nq: pack.questions.length, no: pack.orders.length, nn: pack.notes.length, nv: (pack.vocab || []).length
+    nq: pack.questions.length, no: pack.orders.length, nn: pack.notes.length, nv: (pack.vocab || []).length, nl: (pack.listening || []).length
   };
   if(ex) packMeta[packMeta.indexOf(ex)] = meta; else packMeta.push(meta);
   await savePack(pack);
@@ -2337,7 +2614,7 @@ async function installPack(pack, source){
 }
 
 function rebuildData(){
-  const qs = [], os = [], ns = [], vs = [], seen = new Set();
+  const qs = [], os = [], ns = [], vs = [], ls = [], seen = new Set(), seenL = new Set();
   packMeta.forEach(m => {
     if(!m.enabled) return;
     const p = packData.get(m.id);
@@ -2351,8 +2628,14 @@ function rebuildData(){
     (p.orders || []).forEach(o => os.push({ ...o, _pack: m.name, _packId: m.id }));
     (p.notes || []).forEach(n => ns.push(n));
     (p.vocab || []).forEach(v => vs.push({ ...v, _pack: m.name }));
+    (p.listening || []).forEach(x => {
+      const id = x.id || ("l_" + hash32(x.q + "|" + normScript(x.script).map(l => l.t).join(" ")));
+      if(seenL.has(id)) return;
+      seenL.add(id);
+      ls.push({ ...x, id, script: normScript(x.script), _pack: m.name, _packId: m.id });
+    });
   });
-  BUILTIN = qs; BUILTIN_ORDERS = os; NOTES = ns; VOCAB_EXTRA = vs;
+  BUILTIN = qs; BUILTIN_ORDERS = os; NOTES = ns; VOCAB_EXTRA = vs; LISTEN_DLG = ls;
 }
 
 async function initPacks(){
@@ -2386,7 +2669,7 @@ function renderLibrary(){
     const isUrl = m.source && m.source.url;
     return `<div class="packrow${m.enabled ? "" : " off"}">
       <div class="ptop"><input type="checkbox" data-pen="${esc(m.id)}" ${m.enabled ? "checked" : ""} aria-label="啟用"><b>${esc(m.name)}</b></div>
-      <div class="small muted">${[m.description ? esc(m.description) : "", m.nq ? m.nq + " 題" : "", m.no ? m.no + " 組排序" : "", m.nn ? m.nn + " 節筆記" : "", m.nv ? m.nv + " 個生字" : "", "來源：" + srcLabel(m), "v" + (m.version || 1) + (have ? "" : "・⚠ 資料未載入")].filter(Boolean).join("・")}</div>
+      <div class="small muted">${[m.description ? esc(m.description) : "", m.nq ? m.nq + " 題" : "", m.no ? m.no + " 組排序" : "", m.nn ? m.nn + " 節筆記" : "", m.nv ? m.nv + " 個生字" : "", m.nl ? m.nl + " 條對話聽力" : "", "來源：" + srcLabel(m), "v" + (m.version || 1) + (have ? "" : "・⚠ 資料未載入")].filter(Boolean).join("・")}</div>
       <div class="row">
         ${isUrl ? `<button type="button" class="btn ghost sm" data-pup="${esc(m.id)}">${have ? "更新" : "重新下載"}</button>` : ""}
         ${have ? `<button type="button" class="btn ghost sm" data-pexp="${esc(m.id)}">匯出</button>` : ""}

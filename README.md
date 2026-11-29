@@ -55,3 +55,6 @@ modules/
 ## 固定連結
 `resources/links.json`：`{"links":[{"group":"分組","title":"標題（可留空）","url":"https://…","note":"備註"}]}`
 連結收藏模組（v2）會讀呢個檔，所有裝置一樣；標題留空會自動讀取。
+
+## 專題練習包（自創）
+`packs/topic-*.json`（選擇題）同 `packs/vocab-*.json`（字卡）按教學筆記各標題整理，可以逐個加入或刪除。
