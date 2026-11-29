@@ -223,6 +223,62 @@
    "file": "notes-extra.json",
    "version": 1,
    "count": "4 節"
+  },
+  {
+   "id": "prac-future-plans",
+   "name": "練習｜Future plans（will／going to／現在進行式）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-future-plans.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modals-past",
+   "name": "練習｜Modals 過去推測",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modals-past.json",
+   "version": 2,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modals-present",
+   "name": "練習｜Modals 現在推測",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modals-present.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-obligation",
+   "name": "練習｜Modals 許可同義務",
+   "description": "真題 16＋自創 6",
+   "file": "prac-obligation.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modifying-comparisons",
+   "name": "練習｜比較句修飾語",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modifying-comparisons.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-passives",
+   "name": "練習｜Passives（各時態同主動陷阱）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-passives.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "notes-extra2",
+   "name": "補充筆記 2（將來計劃、推測、義務、比較修飾、被動陷阱）",
+   "description": "五節補充",
+   "file": "notes-extra2.json",
+   "version": 1,
+   "count": "5 節"
   }
  ]
 }
