@@ -3,18 +3,18 @@
   {
    "id": "legacy-questions",
    "name": "英文選擇題（舊題庫）",
-   "description": "選擇題 550 題，帶程度同分類",
+   "description": "選擇題 635 題，帶程度同分類",
    "file": "legacy-questions.json",
-   "version": 1,
-   "count": "550 題"
+   "version": 6,
+   "count": "635 題"
   },
   {
    "id": "legacy-ordering",
    "name": "排序題（舊題庫）",
    "description": "句子排序 81 組",
    "file": "legacy-ordering.json",
-   "version": 1,
-   "count": "81 組"
+   "version": 4,
+   "count": "90 題"
   },
   {
    "id": "notes-core",
@@ -279,6 +279,22 @@
    "file": "notes-extra2.json",
    "version": 1,
    "count": "5 節"
+  },
+  {
+   "id": "prac-exam9",
+   "name": "練習｜第9次考試延伸（自創）",
+   "description": "自創 12 題，延伸第9次考試題型",
+   "file": "prac-exam9.json",
+   "version": 1,
+   "count": "13 題"
+  },
+  {
+   "id": "prac-exam10",
+   "name": "練習｜第10次考試延伸（自創）",
+   "description": "自創 12 題，延伸第10次考試題型",
+   "file": "prac-exam10.json",
+   "version": 1,
+   "count": "12 題"
   }
  ]
 }
