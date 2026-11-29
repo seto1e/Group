@@ -1,25 +1,5 @@
 {
-"links":[
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=rT01xBA_XhI"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=8SGnsT44P1k"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=j_OCOcj7rjc"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=Bu55AF-VFcs"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=upl0l0TMVM0"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=CsABiPjnIag"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=jUOZRPKdwCM"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=aOTcHDf8xIE"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=8JnoQESdVqM"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=CeSNCDbX7KQ"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=gz5_TWiz9To"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=q1BSh6Q1664"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=I_IKZblTKEA"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=NemqkWSivMo"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=PIvrl8W_jh0"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=0XPMnKm5fTU"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=iro36NeCEJk"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=z_8BBCg9cNw"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=FCIIIDYkqTo"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=cRyPrHCKX9A"},
-{"group":"YouTube","url":"https://www.youtube.com/watch?v=3idEBX6tF-I"}
-]
+ "modules": [
+  { "id": "bookmarks", "name": "連結收藏", "icon": "🔖", "description": "固定連結（放喺 GitHub，所有裝置同步）＋自己加嘅連結；有縮圖同標題", "file": "bookmarks.js", "version": 2 }
+ ]
 }
