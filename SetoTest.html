@@ -287,6 +287,10 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
         </select>
       </label>
 
+      <label class="field">細類（語法點／詞彙類型）
+        <select id="subFilter"><option value="all">全部細類</option></select>
+      </label>
+
       <label class="field">CEFR 程度
         <select id="levelFilter">
           <option value="all">全部程度</option>
@@ -832,9 +836,33 @@ function packOptions(){
 }
 const packOk = (q, sel) => !sel || sel.has(q.source === "user" ? "__user" : q._packId);
 
+function subCounts(all){
+  const psel = packSelection(), c = new Map();
+  all.forEach(q => {
+    if(!q.sub || !packOk(q, psel)) return;
+    if(prefs.cat === "grammar" && q.cat !== "grammar") return;
+    if(prefs.cat === "vocab" && q.cat !== "vocab") return;
+    if(prefs.cat === "builtin" && q.source !== "builtin") return;
+    if(prefs.cat === "user" && q.source !== "user") return;
+    if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return;
+    c.set(q.sub, (c.get(q.sub) || 0) + 1);
+  });
+  return c;
+}
+function renderSubFilter(all){
+  const sel = $("#subFilter");
+  if(!sel) return;
+  const c = subCounts(all);
+  const keys = [...c.keys()].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  const cur = prefs.sub || "all";
+  sel.innerHTML = `<option value="all">全部細類</option>` + keys.map(k => `<option value="${esc(k)}">${esc(k)}（${c.get(k)}）</option>`).join("");
+  sel.value = c.has(cur) ? cur : "all";
+  if(sel.value === "all" && cur !== "all") prefs.sub = "all";
+}
 function filterQuestions(all){
   const psel = packSelection();
   return all.filter(q => {
+    if(prefs.sub && prefs.sub !== "all" && q.sub !== prefs.sub) return false;
     if(!packOk(q, psel)) return false;
     if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
     if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
@@ -870,6 +898,7 @@ function updateHome(){
   renderPackChecks();
   $("#catFilter").value = prefs.cat || "all";
   $("#levelFilter").value = prefs.level || "all";
+  renderSubFilter(all);
   $("#voiceAccent").value = prefs.voice || "en-GB";
   $("#voiceRate").value = String(Number(prefs.rate) > 0 ? prefs.rate : 0.94);
   if($("#voiceRate").value === "") $("#voiceRate").value = "0.94";
@@ -902,7 +931,7 @@ function updateHome(){
 
   const drawText = pickVal === "exam" ? "連環考場(52+6+12)" : `抽${c}題`;
   const psel = packSelection();
-  $("#settingsSummary").textContent = `${psel ? psel.size + " 個題庫包" : "全部題庫包"}・${catLabel(prefs.cat)}・${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
+  $("#settingsSummary").textContent = `${psel ? psel.size + " 個題庫包" : "全部題庫包"}・${catLabel(prefs.cat)}・${prefs.sub && prefs.sub !== "all" ? prefs.sub + "・" : ""}${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
 }
 
 function renderPackChecks(){
@@ -928,6 +957,7 @@ function savePrefs(){
       : (Array.isArray(prefs.packs) ? prefs.packs : []),
     cat: $("#catFilter").value,
     level: $("#levelFilter").value,
+    sub: ($("#subFilter") && $("#subFilter").value) || "all",
     voice: $("#voiceAccent").value,
     rate: Number($("#voiceRate").value) || 0.94,
     settingsOpen: Boolean(prefs.settingsOpen)
@@ -2433,6 +2463,7 @@ $("#catFilter").onchange = () => { savePrefs(); updateHome(); };
 $("#packChecks").addEventListener("change", () => { savePrefs(); updateHome(); });
 $("#packClear").onclick = () => { prefs.packs = []; document.querySelectorAll("#packChecks input").forEach(x => { x.checked = false; }); savePrefs(); updateHome(); };
 $("#levelFilter").onchange = () => { savePrefs(); updateHome(); };
+$("#subFilter").onchange = () => { savePrefs(); updateHome(); };
 $("#voiceAccent").onchange = () => { savePrefs(); };
 $("#voiceRate").onchange = () => { savePrefs(); speak("Hello. This is the reading speed you chose."); };
 document.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = () => { savePrefs(); updateHome(); });
