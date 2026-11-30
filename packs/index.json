@@ -3,18 +3,18 @@
   {
    "id": "legacy-questions",
    "name": "英文選擇題（舊題庫）",
-   "description": "選擇題 748 題，帶程度同分類；＊ 開頭＝重複出現嘅重點題",
+   "description": "選擇題 786 題，帶程度同分類同細類；＊ 開頭＝重複出現嘅重點題",
    "file": "legacy-questions.json",
-   "version": 10,
-   "count": "748 題"
+   "version": 11,
+   "count": "786 題"
   },
   {
    "id": "legacy-ordering",
    "name": "排序題（舊題庫）",
    "description": "句子排序 81 組",
    "file": "legacy-ordering.json",
-   "version": 7,
-   "count": "96 題"
+   "version": 8,
+   "count": "100 題"
   },
   {
    "id": "notes-core",
