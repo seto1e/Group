@@ -282,6 +282,7 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
           <option value="all">全部分類</option>
           <option value="grammar">只做文法題</option>
           <option value="vocab">只做詞彙／搭配題</option>
+          <option value="reading">只做閱讀題（語境完成）</option>
           <option value="builtin">只做題庫包入面嘅題</option>
           <option value="user">只做自創題</option>
         </select>
@@ -842,6 +843,7 @@ function subCounts(all){
     if(!q.sub || !packOk(q, psel)) return;
     if(prefs.cat === "grammar" && q.cat !== "grammar") return;
     if(prefs.cat === "vocab" && q.cat !== "vocab") return;
+    if(prefs.cat === "reading" && q.cat !== "reading") return;
     if(prefs.cat === "builtin" && q.source !== "builtin") return;
     if(prefs.cat === "user" && q.source !== "user") return;
     if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return;
@@ -866,6 +868,7 @@ function filterQuestions(all){
     if(!packOk(q, psel)) return false;
     if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
     if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
+    if(prefs.cat === "reading" && q.cat !== "reading") return false;
     if(prefs.cat === "builtin" && q.source !== "builtin") return false;
     if(prefs.cat === "user" && q.source !== "user") return false;
     if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return false;
@@ -875,7 +878,7 @@ function filterQuestions(all){
 }
 
 function catLabel(v){
-  return ({ all:"全部分類", grammar:"文法題", vocab:"詞彙／搭配", builtin:"題庫包題", user:"自創題" })[v] || "全部分類";
+  return ({ all:"全部分類", grammar:"文法題", vocab:"詞彙／搭配", reading:"閱讀題", builtin:"題庫包題", user:"自創題" })[v] || "全部分類";
 }
 function levelLabel(v){
   return v && v !== "all" ? v : "全部程度";
@@ -887,7 +890,7 @@ function voiceLabel(v){
 function updateHome(){
   const all = getAllQuestions();
   const matched = filterQuestions(all);
-  $("#homeStats").textContent = `題庫共 ${all.length} 題（題庫包 ${BUILTIN.length}・自加 ${userQs.length}）｜目前篩選符合 ${matched.length} 題｜對話聽力 ${LISTEN_DLG.length} 條`;
+  $("#homeStats").textContent = `題庫共 ${all.length} 題（題庫包 ${BUILTIN.length}・自加 ${userQs.length}）｜目前篩選符合 ${matched.length} 題｜其中閱讀題 ${all.filter(q => q.cat === "reading").length} 題｜對話聽力 ${LISTEN_DLG.length} 條`;
   $("#emptyNote").hidden = (all.length + BUILTIN_ORDERS.length + VOCAB_EXTRA.length + LISTEN_DLG.length) > 0;
   renderModTiles();
   const idSet = new Set(all.map(q => q.id));
@@ -1127,6 +1130,7 @@ function startQuiz(isExam, onFinish){
         if(!packOk(q, psel)) return false;
         if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
         if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
+        if(prefs.cat === "reading" && q.cat !== "reading") return false;
         if(prefs.cat === "builtin" && q.source !== "builtin") return false;
         if(prefs.cat === "user" && q.source !== "user") return false;
         if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return false;
@@ -1263,7 +1267,7 @@ function renderQuestion(){
   $("#quizBody").innerHTML = `
     <div class="topline">
       <button type="button" class="linkbtn" id="quitQuiz">← 結束</button>
-      <span class="chip">${esc(stageTag)}・${esc(q.level || "B1")}・${q.cat === "grammar" ? "文法" : "詞彙"}</span>
+      <span class="chip">${esc(stageTag)}・${esc(q.level || "B1")}・${q.cat === "grammar" ? "文法" : q.cat === "reading" ? "閱讀" : "詞彙"}</span>
       ${realExam ? `<span class="timer" id="qTimer">${fmtSec(perItemSec)}</span>` : ""}
       <span class="count">${idx + 1} / ${items.length}</span>
     </div>
@@ -1476,16 +1480,18 @@ function renderStats(){
       return { label: `${lv} 程度`, value: val, color: palette[i % palette.length] };
     });
   }else{
-    let gVal = 0, vVal = 0;
+    let gVal = 0, vVal = 0, rVal = 0;
     Object.entries(errCounts).forEach(([qid, cnt]) => {
       const q = byId.get(qid);
       if(!q) return;
       if(q.cat === "grammar") gVal += Number(cnt) || 0;
+      else if(q.cat === "reading") rVal += Number(cnt) || 0;
       else vVal += Number(cnt) || 0;
     });
     slices = [
       { label: "文法題", value: gVal, color: "#1f4fd8" },
-      { label: "詞彙／搭配", value: vVal, color: "#c8321f" }
+      { label: "詞彙／搭配", value: vVal, color: "#c8321f" },
+      { label: "閱讀題", value: rVal, color: "#2f9e5b" }
     ];
   }
 
@@ -1505,7 +1511,7 @@ function renderStats(){
   const listHtml = ranked.length ? ranked.map(r => `
     <div class="err-item">
       <div class="topline">
-        <span class="chip">${esc(r.q.level || "B1")}・${r.q.cat === "grammar" ? "文法" : "詞彙"}${r.q.topic ? "・" + esc(r.q.topic) : ""}</span>
+        <span class="chip">${esc(r.q.level || "B1")}・${r.q.cat === "grammar" ? "文法" : r.q.cat === "reading" ? "閱讀" : "詞彙"}${r.q.topic ? "・" + esc(r.q.topic) : ""}</span>
         <span class="err-badge">錯 ${r.cnt} 次</span>
       </div>
       <div style="margin-top:6px"><b>${esc(r.q.q)}</b></div>
