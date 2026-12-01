@@ -3,18 +3,18 @@
   {
    "id": "legacy-questions",
    "name": "英文選擇題（舊題庫）",
-   "description": "選擇題 892 題，帶程度同分類同細類；＊ 開頭＝重複出現嘅重點題",
+   "description": "選擇題 932 題，帶程度同分類同細類；＊ 開頭＝重複出現嘅重點題",
    "file": "legacy-questions.json",
-   "version": 15,
-   "count": "892 題"
+   "version": 16,
+   "count": "932 題"
   },
   {
    "id": "legacy-ordering",
    "name": "排序題（舊題庫）",
    "description": "句子排序 81 組",
    "file": "legacy-ordering.json",
-   "version": 11,
-   "count": "109 題"
+   "version": 12,
+   "count": "116 題"
   },
   {
    "id": "notes-core",
@@ -341,6 +341,14 @@
    "name": "對話聽力 Part 3（第三批 12 條）",
    "description": "附完整原文同解釋",
    "file": "listening-part3-c.json",
+   "version": 1,
+   "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-d",
+   "name": "對話聽力 Part 3（第四批 12 條）",
+   "description": "附完整原文同解釋",
+   "file": "listening-part3-d.json",
    "version": 1,
    "count": "12 條聽力"
   }
