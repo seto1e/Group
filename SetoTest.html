@@ -288,6 +288,14 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
         </select>
       </label>
 
+      <label class="field">來源（真題／自創）
+        <select id="originFilter">
+          <option value="all">真題同自創都做</option>
+          <option value="real">只做真題</option>
+          <option value="orig">只做自創（自創｜）</option>
+        </select>
+      </label>
+
       <label class="field">細類（語法點／詞彙類型）
         <select id="subFilter"><option value="all">全部細類</option></select>
       </label>
@@ -837,10 +845,16 @@ function packOptions(){
 }
 const packOk = (q, sel) => !sel || sel.has(q.source === "user" ? "__user" : q._packId);
 
+function origOk(x){
+  const o = prefs.origin || "all";
+  if(o === "all") return true;
+  const isOrig = /自創/.test(String((x && x.topic) || ""));
+  return o === "orig" ? isOrig : !isOrig;
+}
 function subCounts(all){
   const psel = packSelection(), c = new Map();
   all.forEach(q => {
-    if(!q.sub || !packOk(q, psel)) return;
+    if(!q.sub || !packOk(q, psel) || !origOk(q)) return;
     if(prefs.cat === "grammar" && q.cat !== "grammar") return;
     if(prefs.cat === "vocab" && q.cat !== "vocab") return;
     if(prefs.cat === "reading" && q.cat !== "reading") return;
@@ -865,6 +879,7 @@ function filterQuestions(all){
   const psel = packSelection();
   return all.filter(q => {
     if(prefs.sub && prefs.sub !== "all" && q.sub !== prefs.sub) return false;
+    if(!origOk(q)) return false;
     if(!packOk(q, psel)) return false;
     if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
     if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
@@ -901,6 +916,7 @@ function updateHome(){
   renderPackChecks();
   $("#catFilter").value = prefs.cat || "all";
   $("#levelFilter").value = prefs.level || "all";
+  if($("#originFilter")) $("#originFilter").value = prefs.origin || "all";
   renderSubFilter(all);
   $("#voiceAccent").value = prefs.voice || "en-GB";
   $("#voiceRate").value = String(Number(prefs.rate) > 0 ? prefs.rate : 0.94);
@@ -934,7 +950,7 @@ function updateHome(){
 
   const drawText = pickVal === "exam" ? "連環考場(52+6+12)" : `抽${c}題`;
   const psel = packSelection();
-  $("#settingsSummary").textContent = `${psel ? psel.size + " 個題庫包" : "全部題庫包"}・${catLabel(prefs.cat)}・${prefs.sub && prefs.sub !== "all" ? prefs.sub + "・" : ""}${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
+  $("#settingsSummary").textContent = `${psel ? psel.size + " 個題庫包" : "全部題庫包"}・${catLabel(prefs.cat)}・${prefs.origin === "real" ? "真題・" : prefs.origin === "orig" ? "自創・" : ""}${prefs.sub && prefs.sub !== "all" ? prefs.sub + "・" : ""}${levelLabel(prefs.level)}・${voiceLabel(prefs.voice)}・${drawText}`;
 }
 
 function renderPackChecks(){
@@ -961,6 +977,7 @@ function savePrefs(){
     cat: $("#catFilter").value,
     level: $("#levelFilter").value,
     sub: ($("#subFilter") && $("#subFilter").value) || "all",
+    origin: ($("#originFilter") && $("#originFilter").value) || "all",
     voice: $("#voiceAccent").value,
     rate: Number($("#voiceRate").value) || 0.94,
     settingsOpen: Boolean(prefs.settingsOpen)
@@ -1128,6 +1145,7 @@ function startQuiz(isExam, onFinish){
   let pool = examFlag
     ? all.filter(q => {
         if(!packOk(q, psel)) return false;
+        if(!origOk(q)) return false;
         if(prefs.cat === "grammar" && q.cat !== "grammar") return false;
         if(prefs.cat === "vocab" && q.cat !== "vocab") return false;
         if(prefs.cat === "reading" && q.cat !== "reading") return false;
@@ -1579,7 +1597,7 @@ let orderPool = [], orderIdx = 0, orderPicked = [], orderChecked = false, orderE
 
 function initOrderSession(isExam, onFinish){
   const psel = packSelection();
-  let all = getAllOrders().filter(o => !psel || psel.has(o._packId || "__user"));
+  let all = getAllOrders().filter(o => (!psel || psel.has(o._packId || "__user")) && origOk(o));
   if(!all.length) all = getAllOrders();
   orderExam = Boolean(isExam);
   orderFinishCallback = typeof onFinish === "function" ? onFinish : null;
@@ -2001,7 +2019,7 @@ function dlgPrepare(items){
 function dlgPool(){
   const psel = packSelection();
   return LISTEN_DLG.filter(x => {
-    if(!packOk(x, psel)) return false;
+    if(!packOk(x, psel) || !origOk(x)) return false;
     if(prefs.level && prefs.level !== "all" && x.level !== prefs.level) return false;
     return true;
   });
@@ -2470,6 +2488,7 @@ $("#packChecks").addEventListener("change", () => { savePrefs(); updateHome(); }
 $("#packClear").onclick = () => { prefs.packs = []; document.querySelectorAll("#packChecks input").forEach(x => { x.checked = false; }); savePrefs(); updateHome(); };
 $("#levelFilter").onchange = () => { savePrefs(); updateHome(); };
 $("#subFilter").onchange = () => { savePrefs(); updateHome(); };
+$("#originFilter").onchange = () => { savePrefs(); updateHome(); };
 $("#voiceAccent").onchange = () => { savePrefs(); };
 $("#voiceRate").onchange = () => { savePrefs(); speak("Hello. This is the reading speed you chose."); };
 document.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = () => { savePrefs(); updateHome(); });
