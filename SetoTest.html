@@ -1179,7 +1179,7 @@ function startQuiz(isExam, onFinish, row){
 
   const all = getAllQuestions();
   const psel = packSelection();
-  let pool, base = 0, key = null, total = 0;
+  let pool, base = 0, key = null, total = 0, startIdx = 0;
   if(examFlag){
     pool = all.filter(q => {
       if(!packOk(q, psel)) return false;
@@ -1199,7 +1199,13 @@ function startQuiz(isExam, onFinish, row){
     base = getPos(key, total);
     const remain = total - base;
     const n = prefs.countAll !== false ? remain : Math.min(Math.max(1, Number(prefs.count) || 20), remain);
-    pool = pool.slice(base, base + n);
+    if(prefs.mode === "study" && base > 0){
+      // 溫書模式：保留前面嘅題，可以撳「上一題」返去睇；由上次位置繼續
+      pool = pool.slice(0, base + n);
+      startIdx = base; base = 0;
+    }else{
+      pool = pool.slice(base, base + n);
+    }
   }
   const effectiveMode = examFlag ? "exam" : (prefs.mode === "study" ? "study" : "practice");
 
@@ -1228,7 +1234,7 @@ function startQuiz(isExam, onFinish, row){
     perItemSec: examFlag ? 45 : 0,
     qStartMs: Date.now(),
     items,
-    idx: 0,
+    idx: startIdx,
     progKey: key,
     base,
     total
