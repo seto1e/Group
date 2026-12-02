@@ -351,6 +351,14 @@
    "file": "listening-part3-d.json",
    "version": 1,
    "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-e",
+   "name": "對話聽力 Part 3（第五批 8 條）",
+   "description": "附完整原文同解釋",
+   "file": "listening-part3-e.json",
+   "version": 2,
+   "count": "8 條聽力"
   }
  ]
 }
