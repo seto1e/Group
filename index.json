@@ -1,0 +1,356 @@
+{
+ "packs": [
+  {
+   "id": "legacy-questions",
+   "name": "英文選擇題（舊題庫）",
+   "description": "選擇題 932 題，帶程度同分類同細類；＊ 開頭＝重複出現嘅重點題",
+   "file": "legacy-questions.json",
+   "version": 16,
+   "count": "932 題"
+  },
+  {
+   "id": "legacy-ordering",
+   "name": "排序題（舊題庫）",
+   "description": "句子排序 81 組",
+   "file": "legacy-ordering.json",
+   "version": 12,
+   "count": "116 題"
+  },
+  {
+   "id": "notes-core",
+   "name": "教學筆記（13 節）",
+   "description": "文法、詞彙、易混詞等筆記",
+   "file": "notes-core.json",
+   "version": 1,
+   "count": "15 節"
+  },
+  {
+   "id": "driving-vocab-sample",
+   "name": "考車生字（範例）",
+   "description": "英國考車詞彙，只含生字",
+   "file": "driving-vocab-sample.json",
+   "version": 1,
+   "count": "39 個生字"
+  },
+  {
+   "id": "topic-tenses",
+   "name": "專題｜十二種時態（自創）",
+   "description": "對應教學筆記第 2 節：各種時態、時間從句、狀態動詞，共 24 題",
+   "file": "topic-tenses.json",
+   "version": 1,
+   "count": "24 題"
+  },
+  {
+   "id": "topic-passive",
+   "name": "專題｜被動式（自創）",
+   "description": "對應教學筆記第 3 節：各時態被動、情態被動、後置過去分詞、使役，共 14 題",
+   "file": "topic-passive.json",
+   "version": 1,
+   "count": "14 題"
+  },
+  {
+   "id": "topic-conditionals",
+   "name": "專題｜條件句、wish、虛擬式（自創）",
+   "description": "對應教學筆記第 4 節：if + will／would、倒裝省略 if、wish、suggest that，共 20 題",
+   "file": "topic-conditionals.json",
+   "version": 1,
+   "count": "20 題"
+  },
+  {
+   "id": "topic-modals",
+   "name": "專題｜情態動詞（自創）",
+   "description": "對應教學筆記第 5 節：請求、許可、推斷、應該／冇需要，共 15 題",
+   "file": "topic-modals.json",
+   "version": 1,
+   "count": "15 題"
+  },
+  {
+   "id": "topic-inversion",
+   "name": "專題｜倒裝同強調（自創）",
+   "description": "對應教學筆記第 6 節：Never／Rarely、Not only、No sooner、Only when、強調 do、分裂句，共 14 題",
+   "file": "topic-inversion.json",
+   "version": 1,
+   "count": "14 題"
+  },
+  {
+   "id": "topic-comparison",
+   "name": "專題｜比較同固定句型（自創）",
+   "description": "對應教學筆記第 7 節：the same as、the more…the more…、quite a、so／such、hardly、too／enough，共 14 題",
+   "file": "topic-comparison.json",
+   "version": 1,
+   "count": "14 題"
+  },
+  {
+   "id": "topic-determiners",
+   "name": "專題｜限定詞、數量詞、所有格（自創）",
+   "description": "對應教學筆記第 8 節：some／any、much／many、few／little、每個、成對物件、所有格，共 18 題",
+   "file": "topic-determiners.json",
+   "version": 1,
+   "count": "18 題"
+  },
+  {
+   "id": "topic-relative",
+   "name": "專題｜關係子句同分詞（自創）",
+   "description": "對應教學筆記第 9 節：who／which／whose、省略、, which、過去分詞與 V-ing 修飾、不定式，共 14 題",
+   "file": "topic-relative.json",
+   "version": 1,
+   "count": "14 題"
+  },
+  {
+   "id": "topic-linking",
+   "name": "專題｜連接詞同銜接詞（自創）",
+   "description": "對應教學筆記第 10 節：因果、對比、補充、舉例、目的、時間次序，共 16 題",
+   "file": "topic-linking.json",
+   "version": 1,
+   "count": "16 題"
+  },
+  {
+   "id": "topic-confusables",
+   "name": "專題｜易混詞辨析（自創）",
+   "description": "對應教學筆記第 12 節：heal／cure、blame／accuse、profit／revenue、recruit／reserve 等，共 19 題",
+   "file": "topic-confusables.json",
+   "version": 1,
+   "count": "19 題"
+  },
+  {
+   "id": "topic-british",
+   "name": "專題｜英式用語同聽力數字（自創）",
+   "description": "對應教學筆記第 13 節：half six、double five、thirteen／thirty、英美用語，共 14 題",
+   "file": "topic-british.json",
+   "version": 1,
+   "count": "14 題"
+  },
+  {
+   "id": "vocab-quantifiers",
+   "name": "字卡｜數量詞同限定詞",
+   "description": "some／any、much／many、a few／few、a little／little 等 30 個",
+   "file": "vocab-quantifiers.json",
+   "version": 1,
+   "count": "30 個生字"
+  },
+  {
+   "id": "vocab-linkers",
+   "name": "字卡｜連接詞同銜接詞",
+   "description": "therefore／however／despite／in case 等 36 個，排序題重點",
+   "file": "vocab-linkers.json",
+   "version": 1,
+   "count": "36 個生字"
+  },
+  {
+   "id": "vocab-time-expressions",
+   "name": "字卡｜時態時間詞",
+   "description": "already／yet／since／for／by the time 等 30 個，用嚟判斷時態",
+   "file": "vocab-time-expressions.json",
+   "version": 1,
+   "count": "30 個生字"
+  },
+  {
+   "id": "vocab-modals",
+   "name": "字卡｜情態動詞",
+   "description": "can／could／must／should／needn't have 等 19 個",
+   "file": "vocab-modals.json",
+   "version": 1,
+   "count": "19 個生字"
+  },
+  {
+   "id": "vocab-inversion",
+   "name": "字卡｜倒裝觸發詞",
+   "description": "never／rarely／no sooner／only when／had I known 等 16 個",
+   "file": "vocab-inversion.json",
+   "version": 1,
+   "count": "16 個生字"
+  },
+  {
+   "id": "vocab-british-american",
+   "name": "字卡｜英美用語對照",
+   "description": "lift／petrol／flat／queue／roundabout 等 40 個，",
+   "file": "vocab-british-american.json",
+   "version": 1,
+   "count": "40 個生字"
+  },
+  {
+   "id": "vocab-confusables",
+   "name": "字卡｜易混詞辨析",
+   "description": "heal／cure、blame／accuse、revenue／profit、recruit／reserve 等 35 個",
+   "file": "vocab-confusables.json",
+   "version": 1,
+   "count": "35 個生字"
+  },
+  {
+   "id": "prac-conditionals-1",
+   "name": "練習｜Conditionals 1（第一、零、第二條件）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-conditionals-1.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-conditionals-2",
+   "name": "練習｜Conditionals 2（第三條件、混合條件）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-conditionals-2.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modifiers",
+   "name": "練習｜程度副詞（gradable／non-gradable）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modifiers.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-contrast",
+   "name": "練習｜Contrast（despite／although／even though／though）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-contrast.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-used-to",
+   "name": "練習｜used to／be used to／get used to",
+   "description": "真題 16＋自創 6",
+   "file": "prac-used-to.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "notes-extra",
+   "name": "補充筆記（條件進階、程度副詞、Contrast、used to）",
+   "description": "四節補充",
+   "file": "notes-extra.json",
+   "version": 1,
+   "count": "4 節"
+  },
+  {
+   "id": "prac-future-plans",
+   "name": "練習｜Future plans（will／going to／現在進行式）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-future-plans.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modals-past",
+   "name": "練習｜Modals 過去推測",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modals-past.json",
+   "version": 2,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modals-present",
+   "name": "練習｜Modals 現在推測",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modals-present.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-obligation",
+   "name": "練習｜Modals 許可同義務",
+   "description": "真題 16＋自創 6",
+   "file": "prac-obligation.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-modifying-comparisons",
+   "name": "練習｜比較句修飾語",
+   "description": "真題 16＋自創 6",
+   "file": "prac-modifying-comparisons.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "prac-passives",
+   "name": "練習｜Passives（各時態同主動陷阱）",
+   "description": "真題 16＋自創 6",
+   "file": "prac-passives.json",
+   "version": 1,
+   "count": "22 題"
+  },
+  {
+   "id": "notes-extra2",
+   "name": "補充筆記 2（將來計劃、推測、義務、比較修飾、被動陷阱）",
+   "description": "五節補充",
+   "file": "notes-extra2.json",
+   "version": 1,
+   "count": "5 節"
+  },
+  {
+   "id": "prac-exam9",
+   "name": "練習｜第9次考試延伸（自創）",
+   "description": "自創 12 題，延伸第9次考試題型",
+   "file": "prac-exam9.json",
+   "version": 1,
+   "count": "13 題"
+  },
+  {
+   "id": "prac-exam10",
+   "name": "練習｜第10次考試延伸（自創）",
+   "description": "自創 12 題，延伸第10次考試題型",
+   "file": "prac-exam10.json",
+   "version": 1,
+   "count": "12 題"
+  },
+  {
+   "id": "prac-exam11",
+   "name": "練習｜第11次考試延伸（自創）",
+   "description": "自創 12 題",
+   "file": "prac-exam11.json",
+   "version": 1,
+   "count": "12 題"
+  },
+  {
+   "id": "prac-exam11b",
+   "name": "練習｜第11次(b)延伸（自創）",
+   "description": "自創 10 題",
+   "file": "prac-exam11b.json",
+   "version": 1,
+   "count": "10 題"
+  },
+  {
+   "id": "listening-part3-a",
+   "name": "對話聽力 Part 3（第一批 12 條）",
+   "description": "兩人對話／廣播／新聞，附完整原文同解釋",
+   "file": "listening-part3-a.json",
+   "version": 1,
+   "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-b",
+   "name": "對話聽力 Part 3（第二批 12 條）",
+   "description": "兩人對話／獨白，附完整原文同解釋",
+   "file": "listening-part3-b.json",
+   "version": 1,
+   "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-orig1",
+   "name": "自創長對話聽力（8 條）",
+   "description": "更似真考試長度嘅雙人對話／獨白，自創",
+   "file": "listening-part3-orig1.json",
+   "version": 1,
+   "count": "8 條聽力"
+  },
+  {
+   "id": "listening-part3-c",
+   "name": "對話聽力 Part 3（第三批 12 條）",
+   "description": "附完整原文同解釋",
+   "file": "listening-part3-c.json",
+   "version": 1,
+   "count": "12 條聽力"
+  },
+  {
+   "id": "listening-part3-d",
+   "name": "對話聽力 Part 3（第四批 12 條）",
+   "description": "附完整原文同解釋",
+   "file": "listening-part3-d.json",
+   "version": 1,
+   "count": "12 條聽力"
+  }
+ ]
+}
