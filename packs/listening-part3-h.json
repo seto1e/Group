@@ -1,0 +1,380 @@
+{
+ "format": "seto-pack",
+ "id": "listening-part3-h",
+ "name": "對話聽力 Part 3（第八批 11 條）",
+ "description": "附完整原文同解釋；答案由文字稿判斷",
+ "version": 1,
+ "listening": [
+  {
+   "id": "ls_h01",
+   "topic": "Buying a present for parents",
+   "level": "B1",
+   "situation": "A man and a woman are talking about buying a present.",
+   "q": "What present will the man buy?",
+   "options": [
+    "Chocolates",
+    "Flowers",
+    "A book"
+   ],
+   "answer": "A",
+   "script": [
+    {
+     "s": "Man",
+     "t": "I'm meeting Alicia's parents for the first time today."
+    },
+    {
+     "s": "Woman",
+     "t": "Oh wow, how exciting. Have you bought them a present?"
+    },
+    {
+     "s": "Man",
+     "t": "Well, I've thought about buying flowers, but it's a bit boring. Do you think a book is a good idea?"
+    },
+    {
+     "s": "Woman",
+     "t": "You don't know what kind of books they like. Can't you get them some nice chocolates? You can buy flowers next time."
+    },
+    {
+     "s": "Man",
+     "t": "Yes, good idea. I'll do that."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】男士先提花（boring）同書，女士話書唔知佢哋鍾意邊類，建議朱古力，之後先買花；男士答「good idea, I'll do that」→ 買朱古力。（文字稿「Cannot get them」應係 Can't you get them，我修正咗；聽法：最後一句 I'll do that 指向女士最後提議嘅禮物，要睇邊個係「最後被接受」。）",
+   "vocab": "present=禮物|a gift；boring=悶|not interesting；chocolates=朱古力|sweets made from cacao"
+  },
+  {
+   "id": "ls_h02",
+   "topic": "Cinema offer",
+   "level": "A2",
+   "situation": "Listen to an announcement at a cinema.",
+   "q": "Where can people get free children's tickets?",
+   "options": [
+    "In the shop",
+    "Online",
+    "At the cinema"
+   ],
+   "answer": "B",
+   "script": [
+    {
+     "s": "N",
+     "t": "During the school holidays we have special offers on tickets for all children's films here at Multi Cinema. With every adult ticket we will give you a child ticket. Just buy them online to enjoy this offer."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】最後一句 Just buy them online → 網上買。（聽法：地點通常喺尾句，Just … online 係重點。）",
+   "vocab": "special offer=優惠|a discount；ticket=票|a pass to enter；online=網上|on the internet"
+  },
+  {
+   "id": "ls_h03",
+   "topic": "A new car",
+   "level": "A2",
+   "situation": "A man is talking about his new car.",
+   "q": "When is the man getting his new car?",
+   "options": [
+    "Next week",
+    "Next month",
+    "In two weeks"
+   ],
+   "answer": "A",
+   "script": [
+    {
+     "s": "Man",
+     "t": "I'm so excited. I can't wait until next week. It'll be great to have a new car that doesn't break down all the time."
+    },
+    {
+     "s": "Man",
+     "t": "With my old one I was going to the mechanic every two weeks. It was getting so expensive and it didn't make sense to keep repairing it."
+    },
+    {
+     "s": "Man",
+     "t": "It took me a month to find one in good condition, but I managed in the end."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】I can't wait until next week → 下星期攞車。two weeks 係舊車幾耐就要睇技師，a month 係搵車用咗幾耐，兩個都係陷阱。（文字稿「Why was it the mechanics every two weeks」疑似聽錯，我按語境修正為 I was going to the mechanic every two weeks，屬推斷。）",
+   "vocab": "break down=壞咗|stop working；mechanic=技師|a person who repairs cars；repair=維修|to fix"
+  },
+  {
+   "id": "ls_h04",
+   "topic": "Directions to a supermarket",
+   "level": "A2",
+   "situation": "A man and a woman are talking about directions to a supermarket.",
+   "q": "Where is the supermarket?",
+   "options": [
+    "On March Road",
+    "On Bank Street",
+    "On Rose Avenue"
+   ],
+   "answer": "A",
+   "script": [
+    {
+     "s": "Man",
+     "t": "Hi, is this the right way to the nearest supermarket?"
+    },
+    {
+     "s": "Woman",
+     "t": "Yes. At the end of this street, Bank Street, take a right, then walk to Rose Ave. After that, it's left onto March Rd. You'll see the supermarket on the left."
+    },
+    {
+     "s": "Man",
+     "t": "OK, so it's not on Rose Ave."
+    },
+    {
+     "s": "Woman",
+     "t": "That's right. It's on March Rd, next to the bank."
+    },
+    {
+     "s": "Man",
+     "t": "Great, thanks."
+    },
+    {
+     "s": "Woman",
+     "t": "No problem."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】男士確認「it's not on Rose Ave」，女士答 It's on March Rd. 路名好多，只有最後被確認嗰條先係答案；Bank Street 係而家身處嘅街。",
+   "vocab": "right=右邊|opposite of left；next to=隔離|beside；nearest=最近|closest"
+  },
+  {
+   "id": "ls_h05",
+   "topic": "A family holiday",
+   "level": "A2",
+   "situation": "A man is talking about his family holiday.",
+   "q": "What did the family do on holiday?",
+   "options": [
+    "Visited a museum.",
+    "Went to the beach.",
+    "Climbed a mountain."
+   ],
+   "answer": "B",
+   "script": [
+    {
+     "s": "Man",
+     "t": "The trip was OK but not great. We only went for a week. On the first day we tried to visit the City Museum, but sadly it was closed. Then my son wanted to climb a mountain, but it rained too much. On the last day we finally went to the beach and spent all day swimming. It was beautiful blue sky and sunshine."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】博物館閂咗、爬山因落雨冇去成，最後先去咗海灘游水 → 真正做過嘅係海灘。（聽法：tried to / wanted to = 冇做成；finally went = 做咗。）",
+   "vocab": "closed=關門|not open；mountain=山|a very high hill；swim=游水|to move through water"
+  },
+  {
+   "id": "ls_h06",
+   "topic": "Booking an appointment",
+   "level": "B1",
+   "situation": "A man and a woman are talking about an appointment.",
+   "q": "What number should the woman call?",
+   "options": [
+    "210-4837 556",
+    "210-4873 556",
+    "210-4837 256"
+   ],
+   "answer": "A",
+   "script": [
+    {
+     "s": "Man",
+     "t": "OK, that's your appointment all booked now. Next Wednesday at 9:00 a.m. Is there anything else I can help you with?"
+    },
+    {
+     "s": "Woman",
+     "t": "No, thank you. Well, can I just ask, if I need to change my appointment, who should I call?"
+    },
+    {
+     "s": "Man",
+     "t": "You can email us or call us on 210 4837 556."
+    },
+    {
+     "s": "Woman",
+     "t": "Sorry, was that 210 4873 556?"
+    },
+    {
+     "s": "Man",
+     "t": "No, 37, not 73."
+    },
+    {
+     "s": "Woman",
+     "t": "Great. Thanks."
+    },
+    {
+     "s": "Man",
+     "t": "You're welcome."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】男士報 210 4837 556，女士誤聽成 4873，男士更正「37, not 73」→ 4837 556，即 A。B 係女士誤聽版本。",
+   "vocab": "appointment=預約|a planned meeting；change=更改|to make different；call=致電|to phone"
+  },
+  {
+   "id": "ls_h07",
+   "topic": "Fallen tree news",
+   "level": "B1",
+   "situation": "Listen to a news report.",
+   "q": "Where is the fallen tree?",
+   "options": [
+    "On Central Street",
+    "In the station car park",
+    "Next to the supermarket"
+   ],
+   "answer": "A",
+   "script": [
+    {
+     "s": "N",
+     "t": "Drivers will not be able to go into the town this morning. This is due to a large tree which fell down last night. The tree is lying across Central Street by the traffic lights. The police have closed the road and there is no access to the supermarket car park. Drivers should use the one at the train station. The police say it will take several hours to remove the tree. People should not drive into town unless it is really necessary."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】The tree is lying across Central Street → A。超市停車場去唔到、要改用火車站停車場，只係受影響嘅地方，唔係樹嘅位置。",
+   "vocab": "fall down=倒下|to drop to the ground；traffic lights=紅綠燈|signals on a road；remove=移走|to take away"
+  },
+  {
+   "id": "ls_h08",
+   "topic": "City break transport",
+   "level": "B1",
+   "situation": "A man and a woman are talking about a holiday.",
+   "q": "What type of transport did the woman use?",
+   "options": [
+    "A tram",
+    "A taxi",
+    "A ferry"
+   ],
+   "answer": "B",
+   "script": [
+    {
+     "s": "Man",
+     "t": "How was your city break?"
+    },
+    {
+     "s": "Woman",
+     "t": "Well, I enjoyed it, except for the problems we had with the transport."
+    },
+    {
+     "s": "Man",
+     "t": "What happened?"
+    },
+    {
+     "s": "Woman",
+     "t": "Well, my sister didn't book coach tickets for our sightseeing tour because she thought I had, so we couldn't go on the trip. Then we didn't know there was a tram in the city until the last day, so we spent lots of money on taxis."
+    },
+    {
+     "s": "Man",
+     "t": "What about the island day trip I told you about?"
+    },
+    {
+     "s": "Woman",
+     "t": "Well, because of the weather, all the ferries were cancelled."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】coach 票冇訂、到最後一日先知有 tram，所以搭咗好多 taxi；ferry 全部取消 → 用咗嘅係 taxi。（聽法：三個選項全部出現，要分「冇用到」同「用咗」。）",
+   "vocab": "sightseeing=觀光|visiting places of interest；cancel=取消|to stop something happening；coach=長途巴士|a long-distance bus"
+  },
+  {
+   "id": "ls_h09",
+   "topic": "Old teacher",
+   "level": "B1",
+   "situation": "A man and a woman are talking about their ex-teacher.",
+   "q": "What is Mr Jones doing?",
+   "options": [
+    "Studying",
+    "Working",
+    "Travelling"
+   ],
+   "answer": "B",
+   "script": [
+    {
+     "s": "Man",
+     "t": "I saw our old primary school teacher yesterday."
+    },
+    {
+     "s": "Woman",
+     "t": "Oh yes, Mr Jones. I heard he had won some money in a competition."
+    },
+    {
+     "s": "Man",
+     "t": "Yes, but he hasn't left his job. Can you believe it?"
+    },
+    {
+     "s": "Woman",
+     "t": "Wow. He must really love his job if he's still working there even with all that money. If I was him, I'd travel the world."
+    },
+    {
+     "s": "Man",
+     "t": "Me too."
+    },
+    {
+     "s": "Woman",
+     "t": "Do you think he'll quit soon?"
+    },
+    {
+     "s": "Man",
+     "t": "Yes. He said he wanted to go back to university and study philosophy."
+    },
+    {
+     "s": "Woman",
+     "t": "Well, I hope he enjoys it."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】問嘅係「而家」做緊乜：hasn't left his job → 仍然返工。travel 係女士假設（If I was him），study 係將來打算。（聽法：現在式 vs would / wanted to。）",
+   "vocab": "competition=比賽|a contest；quit=辭職|to leave a job；philosophy=哲學|study of ideas about life"
+  },
+  {
+   "id": "ls_h10",
+   "topic": "Lunch plans",
+   "level": "B1",
+   "situation": "A man and a woman are talking about where to have lunch.",
+   "q": "Where will they have lunch?",
+   "options": [
+    "The King's Head",
+    "The park",
+    "Betty's"
+   ],
+   "answer": "A",
+   "script": [
+    {
+     "s": "Man",
+     "t": "Hey Bill, do you want to go and eat?"
+    },
+    {
+     "s": "Woman",
+     "t": "Great idea, Heidi. Where would you like to go?"
+    },
+    {
+     "s": "Man",
+     "t": "What about the King's Head? I really love their fresh pies."
+    },
+    {
+     "s": "Woman",
+     "t": "Won't it be really busy in there at this time? You know, we could have fish and chips at Betty's."
+    },
+    {
+     "s": "Man",
+     "t": "I'd rather not, I had that yesterday. But as it's such a lovely day, why don't we just pick up some sandwiches from the deli and go to the park?"
+    },
+    {
+     "s": "Woman",
+     "t": "In fact, if you don't mind eating outside, there's a nice garden at the King's Head. We could order some pies and eat in the garden. It won't be so busy out there."
+    },
+    {
+     "s": "Man",
+     "t": "OK, let's do that."
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】最後提議係 King's Head 花園食 pies，男士同意「OK, let's do that」。Betty's 被拒（昨日食過），公園係中途建議但冇人接受。（文字稿入面 Bill／Heidi 嘅講者標籤同性別我按語境隨意標返，唔影響答案。）",
+   "vocab": "busy=擠逼|with a lot of people；deli=熟食店|a shop selling prepared food；garden=花園|an outdoor area with plants"
+  },
+  {
+   "id": "ls_h11",
+   "topic": "Complaint about a shop",
+   "level": "B1",
+   "situation": "Listen to a man talking about a local shop.",
+   "q": "What does the man complain about?",
+   "options": [
+    "The shop's website problems",
+    "The shop owner's attitude",
+    "The shop's product quality"
+   ],
+   "answer": "C",
+   "script": [
+    {
+     "s": "Man",
+     "t": "I'm never going back to that shop again. I bought a new rubbish bin two weeks ago, just a small plastic bin, but within a week it was broken. I went back to the shop and the owner was kind enough to change it for me for free, but then the new one broke as well after one day. I didn't even go back this time. I just threw it away and ordered another one online. I couldn't trust that a third one wouldn't break as well, could I?"
+    }
+   ],
+   "explain": "【原卷冇標答案，答案由我根據文字稿判斷】垃圾桶一個星期內壞，換咗新嘅一日又壞 → 投訴產品質素。店主 kind enough to change it → 態度冇問題；online 只係佢另外網購，唔係網站有問題。",
+   "vocab": "rubbish bin=垃圾桶|a container for waste；break=壞|to stop working；trust=信任|to believe is reliable"
+  }
+ ]
+}
