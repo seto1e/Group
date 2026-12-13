@@ -148,7 +148,9 @@ h2{font-size:19px;margin:26px 0 8px}
 .verdict{margin:0 0 4px;font-weight:800}
 .fb.ok .verdict{color:var(--ok)}
 .fb.bad .verdict{color:var(--pen)}
-.why{margin:0 0 8px}
+.why{margin:0 0 8px;white-space:pre-line}
+.qimg{display:block;max-width:100%;max-height:340px;margin:0 auto 16px;border-radius:8px}
+#dtBox h2{margin:18px 0 4px}
 .vocab{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .vchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 10px;font-size:13.5px}
 .vchip b{margin-right:2px}
@@ -360,6 +362,7 @@ select.inline-sel{font:inherit;padding:8px 10px;border:1.5px solid var(--line);b
   </div>
 
   <!-- 練習模式：每行一個，撳就開始（固定次序，記住進度；↺ ＝ 由頭開始） -->
+  <div id="dtBox" hidden><h2>考車筆試</h2><div class="mrows" id="dtRows"></div></div>
   <div class="mrows" id="modeRows">
     <div class="mrow" data-row="grammar"><button type="button" class="mmain" data-go="grammar"><b>選題練習（文法）</b><span id="mr-grammar"></span></button><button type="button" class="mreset" data-reset="grammar" title="由頭開始" aria-label="由頭開始">↺</button></div>
     <div class="mrow" data-row="vocab"><button type="button" class="mmain" data-go="vocab"><b>選題練習（詞彙）</b><span id="mr-vocab"></span></button><button type="button" class="mreset" data-reset="vocab" title="由頭開始" aria-label="由頭開始">↺</button></div>
@@ -794,6 +797,34 @@ function speak(text){
   window.speechSynthesis.speak(u);
 }
 
+/* 考車分類（DVSA 14 類，固定） */
+const DT_CATS = {
+  alertness:"警覺性 Alertness", attitude:"駕駛態度 Attitude", safety_vehicle:"安全與車輛 Safety and your vehicle",
+  safety_margins:"安全距離 Safety margins", hazard:"危險感知 Hazard awareness", vulnerable:"易受傷道路使用者 Vulnerable road users",
+  other_vehicles:"其他類型車輛 Other types of vehicle", handling:"車輛操控 Vehicle handling", motorway:"高速公路規則 Motorway rules",
+  rules:"道路規則 Rules of the road", signs:"道路及交通標誌 Road and traffic signs", documents:"文件 Documents",
+  incidents:"事故及緊急情況 Incidents and emergencies", loading:"車輛載重 Vehicle loading"
+};
+const isDT = q => Boolean(DT_CATS[q.cat]);
+const isDTRow = r => r === "dt" || String(r).startsWith("dt:");
+const qCatName = c => DT_CATS[c] || (c === "grammar" ? "文法" : c === "reading" ? "閱讀" : "詞彙");
+const qImg = q => q.image ? `<img class="qimg" src="${esc(q.image)}" alt="題目圖片">` : "";
+function renderDTRows(all){
+  const dt = all.filter(isDT);
+  $("#dtBox").hidden = !dt.length;
+  const rows = [["dt", "全部考車題"]].concat(Object.keys(DT_CATS).filter(k => dt.some(q => q.cat === k)).map(k => ["dt:" + k, DT_CATS[k]]));
+  $("#dtRows").innerHTML = rows.map(([row, label]) => {
+    const { total, key } = rowInfo(row, all), pos = rawPos(key);
+    const pg = !total ? "呢個篩選冇題目" : pos <= 0 ? "未開始" : pos >= total ? "已做晒 ✓（再撳就由頭）" : `進度 ${pos}／${total}`;
+    return `<div class="mrow${total ? "" : " empty"}"><button type="button" class="mmain" data-go="${row}"><b>${esc(label)}</b><span>${total} 題｜${pg}</span></button><button type="button" class="mreset" data-reset="${row}" title="由頭開始" aria-label="由頭開始">↺</button></div>`;
+  }).join("");
+}
+$("#dtRows").addEventListener("click", e => {
+  const go = e.target.closest("[data-go]"), rs = e.target.closest("[data-reset]");
+  if(go) launchSelectedMode(go.dataset.go);
+  if(rs){ delete prog[progKey(rs.dataset.reset)]; saveJSON(KEY_PROG, prog); updateHome(); toast("已由頭開始"); }
+});
+
 /* 題目篩選 */
 function getAllQuestions(){
   const b = BUILTIN.map((q, i) => ({
@@ -871,6 +902,7 @@ function rowOpts(row){
 function filterQuestions(all, o){
   o = o || { cat: "all", origin: prefs.origin || "all" };
   const psel = packSelection();
+  if(isDTRow(o.cat)) return all.filter(q => isDT(q) && (o.cat === "dt" || q.cat === o.cat.slice(3)) && packOk(q, psel) && (!prefs.onlyWrong || wrongIds.has(q.id)));
   return all.filter(q => {
     if(o.cat && o.cat !== "all" && q.cat !== o.cat) return false;
     if(!origOk(q, o.origin)) return false;
@@ -888,6 +920,7 @@ let prog = loadJSON(KEY_PROG, {});
 if(!prog || typeof prog !== "object" || Array.isArray(prog)) prog = {};
 function progKey(row){
   const psel = packSelection();
+  if(isDTRow(row)) return [row, psel ? [...psel].sort().join(",") : "*", prefs.onlyWrong ? 1 : 0].join("|");
   const origin = row === "orig" ? "orig" : (prefs.origin || "all");
   return [row, origin, row === "order" || row === "dialog" ? "-" : (prefs.sub || "all"), prefs.level || "all", psel ? [...psel].sort().join(",") : "*", prefs.onlyWrong ? 1 : 0].join("|");
 }
@@ -988,6 +1021,7 @@ function updateHome(){
   countInput.value = String(c);
 
   renderModeRows(all);
+  renderDTRows(all);
   const psel = packSelection();
   $("#settingsSummary").textContent = `${originLabel(prefs.origin || "all")}・${prefs.sub && prefs.sub !== "all" ? prefs.sub + "・" : ""}${levelLabel(prefs.level)}・${countAll ? "全選" : "每次" + c + "題"}・${prefs.shuffleOpts ? "選項打亂" : "選項固定"}${psel ? "・" + psel.size + "個題庫包" : ""}`;
 }
@@ -1182,12 +1216,13 @@ function startQuiz(isExam, onFinish, row){
   let pool, base = 0, key = null, total = 0, startIdx = 0;
   if(examFlag){
     pool = all.filter(q => {
+      if(isDT(q)) return false;
       if(!packOk(q, psel)) return false;
       if(!origOk(q)) return false;
       if(prefs.level && prefs.level !== "all" && q.level !== prefs.level) return false;
       return true;
     });
-    if(!pool.length) pool = all;
+    if(!pool.length) pool = all.filter(q => !isDT(q));
     if(!pool.length){ toast("呢個篩選條件搵唔到題目"); return false; }
     pool = shuffle(pool).slice(0, Math.min(52, pool.length));
   }else{
@@ -1236,6 +1271,7 @@ function startQuiz(isExam, onFinish, row){
     items,
     idx: startIdx,
     progKey: key,
+    row,
     base,
     total
   };
@@ -1274,7 +1310,7 @@ function renderQuestion(){
 
   const correctOpt = opts.find(o => o.isCorrect);
   const showResultNow = !realExam && ((mode === "practice" && picked !== null) || mode === "study");
-  const fillVal = showResultNow && correctOpt ? correctOpt.text : "";
+  const fillVal = showResultNow && correctOpt && !isDT(q) ? correctOpt.text : "";
 
   const pct = Math.round(((idx + 1) / items.length) * 100);
   const stageTag = (gauntlet && gauntlet.active) ? "第1/3關・選擇題・45s/題" : (realExam ? "模擬考試・45s/題" : (mode === "practice" ? "選題練習" : "溫書模式"));
@@ -1332,7 +1368,7 @@ function renderQuestion(){
   $("#quizBody").innerHTML = `
     <div class="topline">
       <button type="button" class="linkbtn" id="quitQuiz">← 結束</button>
-      <span class="chip">${esc(stageTag)}・${esc(q.level || "B1")}・${q.cat === "grammar" ? "文法" : q.cat === "reading" ? "閱讀" : "詞彙"}</span>
+      <span class="chip">${esc(stageTag)}・${esc(q.level || "B1")}・${esc(qCatName(q.cat))}</span>
       ${realExam ? `<span class="timer" id="qTimer">${fmtSec(perItemSec)}</span>` : ""}
       <span class="count">${quizState.progKey ? `第 ${quizState.base + idx + 1}／${quizState.total} 題` : `${idx + 1} / ${items.length}`}</span>
     </div>
@@ -1341,6 +1377,7 @@ function renderQuestion(){
       <div class="stem">${formatStem(q.q, fillVal)}</div>
       <button type="button" class="tts-btn" data-speak="${esc(q.q)}" title="朗讀題目" aria-label="朗讀題目">🔊</button>
     </div>
+    ${qImg(q)}
     <div class="opts">${optsHtml}</div>
     ${fbHtml}
     <div class="nav">
@@ -1420,7 +1457,7 @@ function finishQuiz(){
   stopTimer();
   if(!quizState) return;
   recordCurrentQuestionTime();
-  const { mode, realExam, items } = quizState;
+  const { mode, realExam, items, row } = quizState;
   let rightCount = 0;
   let answeredCount = 0;
   let totalSec = 0;
@@ -1461,7 +1498,8 @@ function finishQuiz(){
     const cnt = errCounts[it.q.id] || 0;
     return `<div class="review">
       <span class="chip">第 ${i + 1} 題・${esc(statusText)}・${it.spentSec || 0}s${cnt ? `・累計錯 ${cnt} 次` : ""}</span>
-      <div class="stem">${formatStem(it.q.q, correctOpt ? correctOpt.text : "")}</div>
+      <div class="stem">${formatStem(it.q.q, correctOpt && !isDT(it.q) ? correctOpt.text : "")}</div>
+      ${qImg(it.q)}
       ${mode !== "study" ? `<p class="pick-line">你嘅選擇：<b>${it.picked ? `${esc(it.picked)}. ${esc(pickedOpt ? pickedOpt.text : "")}` : "—"}</b>｜正確答案：<b>${correctOpt ? `${esc(correctOpt.letter)}. ${esc(correctOpt.text)}` : esc(it.q.answer)}</b></p>` : ""}
       ${it.q.explain ? `<p class="why">${esc(it.q.explain)}</p>` : ""}
     </div>`;
@@ -1485,7 +1523,7 @@ function finishQuiz(){
     showScreen("#s-home");
     updateHome();
   };
-  $("#resAgain").onclick = () => startQuiz(realExam);
+  $("#resAgain").onclick = () => startQuiz(realExam, null, row);
   showScreen("#s-result");
 }
 
@@ -1545,18 +1583,20 @@ function renderStats(){
       return { label: `${lv} 程度`, value: val, color: palette[i % palette.length] };
     });
   }else{
-    let gVal = 0, vVal = 0, rVal = 0;
+    let gVal = 0, vVal = 0, rVal = 0, dVal = 0;
     Object.entries(errCounts).forEach(([qid, cnt]) => {
       const q = byId.get(qid);
       if(!q) return;
-      if(q.cat === "grammar") gVal += Number(cnt) || 0;
+      if(isDT(q)) dVal += Number(cnt) || 0;
+      else if(q.cat === "grammar") gVal += Number(cnt) || 0;
       else if(q.cat === "reading") rVal += Number(cnt) || 0;
       else vVal += Number(cnt) || 0;
     });
     slices = [
       { label: "文法題", value: gVal, color: "#1f4fd8" },
       { label: "詞彙／搭配", value: vVal, color: "#c8321f" },
-      { label: "閱讀題", value: rVal, color: "#2f9e5b" }
+      { label: "閱讀題", value: rVal, color: "#2f9e5b" },
+      { label: "考車題", value: dVal, color: "#d98a00" }
     ];
   }
 
@@ -1576,7 +1616,7 @@ function renderStats(){
   const listHtml = ranked.length ? ranked.map(r => `
     <div class="err-item">
       <div class="topline">
-        <span class="chip">${esc(r.q.level || "B1")}・${r.q.cat === "grammar" ? "文法" : r.q.cat === "reading" ? "閱讀" : "詞彙"}${r.q.topic ? "・" + esc(r.q.topic) : ""}</span>
+        <span class="chip">${esc(r.q.level || "B1")}・${esc(qCatName(r.q.cat))}${r.q.topic ? "・" + esc(r.q.topic) : ""}</span>
         <span class="err-badge">錯 ${r.cnt} 次</span>
       </div>
       <div style="margin-top:6px"><b>${esc(r.q.q)}</b></div>
@@ -2873,9 +2913,14 @@ let idxItems = [];
 async function loadIndex(url){
   $("#idxMsg").className = "msg"; $("#idxMsg").textContent = "載入中…";
   try{
-    const j = JSON.parse(await fetchText(url));
-    if(!j || !Array.isArray(j.packs)) throw new Error("唔係清單格式");
-    idxItems = j.packs.filter(p => p && p.file).map(p => ({ ...p, url: new URL(p.file, url).href }));
+    const urls = [url, new URL("index-driving.json", url).href];
+    const res = await Promise.allSettled(urls.map(async u => {
+      const j = JSON.parse(await fetchText(u));
+      if(!j || !Array.isArray(j.packs)) throw new Error("唔係清單格式");
+      return j.packs.filter(p => p && p.file).map(p => ({ ...p, url: new URL(p.file, u).href }));
+    }));
+    if(res.every(r => r.status === "rejected")) throw res[0].reason;
+    idxItems = res.flatMap(r => r.status === "fulfilled" ? r.value : []);
     $("#idxMsg").textContent = idxItems.length ? "" : "清單係空嘅。";
     renderIndex();
   }catch(err){
