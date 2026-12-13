@@ -1,0 +1,12 @@
+{
+ "packs": [
+  {
+   "id": "dt-theory",
+   "name": "考車筆試題庫",
+   "description": "UK car theory test・Alertness 全部 26 題",
+   "version": 2,
+   "count": "26 題",
+   "file": "driving.json"
+  }
+ ]
+}
